@@ -1,0 +1,20 @@
+{
+  "artifact_sha256": "166c63d5462503d8392427b00eaeed2b4ece5ab49597cb5750d08c4c9a83df4c",
+  "generator_sha256": "45ca31de4485324a712e983518cb2825b85aef0d4219ac2f7ad3f66f173e7d55",
+  "generator_version": 1,
+  "outputs": {
+    "Runtime/PackageRide/Generated/Binding.cs": "e2bdbec496561b9175418c1e80bd280e3504eccd13aa612e2bde6da4c5b95808",
+    "Runtime/PackageRide/Generated/Enums.cs": "d4f3fba9e8827bf81ee030a485e6f276238c90e70081824729be64deef6cb30e",
+    "Runtime/PackageRide/Generated/Models.cs": "98567e82936ccd9b188ab983c23a70908bc7af410a9fdd3b781fbf8553c57099",
+    "Runtime/PackageRide/Generated/PluginWire.cs": "14160ab7ac5975a1c82172ccfbd05a360b449680c424839494c74681e102ecb2",
+    "Runtime/PackageRide/Generated/Typed.cs": "42ec356d09d6a92732da0a756d37f80f5940d89f08a6efdf05d267298f9dd488"
+  },
+  "plugin": {
+    "codecProfile": "plugin-v1-decimal-int64",
+    "pluginId": "package-ride",
+    "protocolVersion": 1,
+    "schemaSha256": "1eee8da3b7a15bf771845c7540b320e384a4d3178538468cc7ba970debac327d",
+    "version": "1.43.0"
+  },
+  "support_sha256": "82ca996c43969764b1539ed1056ca87baec9a26ea3fa1fbcf6c8c0a326b248b6"
+}

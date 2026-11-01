@@ -1,0 +1,99 @@
+# Yayın deposu iş akışı (scripts/sync_unity_sdk.py `.github/workflows/publish.yml` olarak yansıtır; kaynak sdks/unity/release~/publish.yml).
+# Yol sözleşmesi (SPEC-0198 P46): etiket `vX.Y.Z` yayın deposunda atılır; bu iş akışı etiketi package.json sürümüyle eşler.
+# Bilinçli sapma (P46, TD-1118): burada `dotnet test` KOŞMAZ. `OpenPlay.Core.Tests` Open Play monorepo fikstürlerine bağlıdır ve `dotnet~` yayın deposuna girmez;
+# sürümün kalite kanıtı Open Play'deki yerel kapıdır (scripts/check_unity_sdk.py). Bu iş akışı yalnız yayın bütünlüğünü denetler.
+# Hosted CI kapalı: bu iş akışı yazılır, KOŞMAZ ve doğrulanmadı (TD-870, TD-1118). Yerel eşi: scripts/publish_unity_sdk.py (Open Play deposu).
+name: publish
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://npm.pkg.github.com
+      - name: Etiket package.json sürümüne eşit mi
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "etiket ${GITHUB_REF_NAME} package.json sürümü v${version} ile eşleşmiyor" >&2
+            exit 1
+          fi
+          echo "PKG_VERSION=${version}" >> "${GITHUB_ENV}"
+      - name: CHANGELOG sürüm bölümü var ve boş değil
+        run: |
+          notes="${RUNNER_TEMP:-/tmp}/release-notes.md"
+          awk -v v="${PKG_VERSION}" '
+            /^## \[/ { if (on) exit; on = (index($0, "## [" v "]") == 1); next }
+            on { print }
+          ' CHANGELOG.md > "${notes}"
+          if ! grep -q '[^[:space:]]' "${notes}"; then
+            echo "CHANGELOG.md içinde ## [${PKG_VERSION}] bölümü yok ya da boş" >&2
+            exit 1
+          fi
+      - name: .meta bütünlüğü (Unity .meta'sız varlığı sessizce yok sayar)
+        run: |
+          python3 - <<'PY'
+          import sys
+          from pathlib import Path
+
+          gaps = []
+
+
+          def walk(directory):
+              for entry in sorted(directory.iterdir(), key=lambda p: p.name):
+                  name = entry.name
+                  if name.startswith(".") or name.endswith("~") or name.endswith(".meta"):
+                      continue
+                  if not (directory / (name + ".meta")).is_file():
+                      gaps.append(entry.as_posix() + ".meta")
+                  if entry.is_dir():
+                      walk(entry)
+
+
+          walk(Path("."))
+          if gaps:
+              print(".meta eksik (" + str(len(gaps)) + "): " + ", ".join(gaps[:20]), file=sys.stderr)
+              sys.exit(1)
+          PY
+      - name: Yasaklı işaret ve belirteç taraması
+        run: |
+          hits="$(grep -rIlE --exclude-dir=.git --exclude-dir=.github \
+            -e 'OPENPLAY_DEV_TLS|DevTlsCallback|OpenPlayDevTls' \
+            -e '\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|\bnpm_[A-Za-z0-9]{36}\b' \
+            -e '-----BEGIN [A-Z ]*PRIVATE KEY-----|//[^ ]+/:_authToken=' \
+            . || true)"
+          if [ -n "${hits}" ]; then
+            echo "yasaklı işaret ya da belirteç deseni bulunan dosyalar (içerik yazdırılmaz):" >&2
+            echo "${hits}" >&2
+            exit 1
+          fi
+      - name: npm publish (GitHub Packages)
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: GitHub Release
+        run: gh release create "${GITHUB_REF_NAME}" --title "${GITHUB_REF_NAME}" --notes-file "${RUNNER_TEMP}/release-notes.md" --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}

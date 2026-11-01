@@ -1,0 +1,6 @@
+# Yayın deposu .gitignore'u (scripts/sync_unity_sdk.py yönetir: elle düzenlemeyin; kaynak sdks/unity/release~/gitignore.txt).
+**/bin/
+**/obj/
+**/node_modules/
+*.log
+*.tgz

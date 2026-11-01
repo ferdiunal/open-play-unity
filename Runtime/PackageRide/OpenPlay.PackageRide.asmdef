@@ -1,0 +1,16 @@
+{
+  "name": "OpenPlay.PackageRide",
+  "rootNamespace": "OpenPlay.PackageRide",
+  "references": [
+    "OpenPlay.Core"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}

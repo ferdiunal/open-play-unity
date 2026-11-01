@@ -1,0 +1,9 @@
+{
+  "generated_by": "scripts/sync_unity_sdk.py",
+  "meta_gaps": 0,
+  "package_version": "0.1.0",
+  "pin_sha256": "4d685c5437d0953a52046438ff1336f12ce507c8daf853b565925793603b1c35",
+  "source_commit": "730477c9ca5f7a036002d4f5f5994ae32008b765",
+  "source_dirty": false,
+  "tree_sha256": "9277d5c3bba2efec52b69635467ec63a6ab83c7d7c388172f76da99283517276"
+}

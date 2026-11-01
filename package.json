@@ -1,0 +1,40 @@
+{
+  "name": "com.openplay.sdk",
+  "version": "0.1.0",
+  "displayName": "Open Play SDK",
+  "description": "Open Play Unity istemcisi: misafir ve e-posta/şifre oturumu, plugin komut/sorguları ve realtime soketi (REST + WebSocket); WebGL'de aynı origin tarayıcı kipi. Yalnız Unity 6000.6.7f1 ile ölçüldü; diğer editör sürümleri ve platformlar doğrulanmadı.",
+  "unity": "2022.3",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ferdiunal/open-play-unity.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com/@ferdiunal"
+  },
+  "dependencies": {
+    "com.unity.nuget.newtonsoft-json": "3.2.1",
+    "com.unity.modules.unitywebrequest": "1.0.0"
+  },
+  "files": [
+    "Runtime",
+    "Runtime.meta",
+    "Tests",
+    "Tests.meta",
+    "Samples~",
+    "README.md",
+    "README.md.meta",
+    "CHANGELOG.md",
+    "CHANGELOG.md.meta",
+    "pin.json",
+    "pin.json.meta",
+    "package.json.meta"
+  ],
+  "samples": [
+    {
+      "displayName": "Basic Login",
+      "description": "Misafir oturumu açan ya da kayıtlı oturumu geri yükleyen en küçük örnek.",
+      "path": "Samples~/BasicLogin"
+    }
+  ]
+}
