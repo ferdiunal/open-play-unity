@@ -7,9 +7,9 @@ using OpenPlay.Browser;
 namespace OpenPlay.Unity.WebGL
 {
     /// <summary>
-    /// <see cref="IHostTimers"/>'ın WebGL uygulaması: saat <c>performance.now()</c>, zamanlayıcılar tarayıcının <c>setTimeout</c>'u (SPEC-0198 P39).
+    /// <see cref="IHostTimers"/>'ın WebGL uygulaması: saat <c>performance.now()</c>, zamanlayıcılar tarayıcının <c>setTimeout</c>'u.
     ///
-    /// <para><b>Neden yazıldı:</b> gizli sekmede <c>requestAnimationFrame</c> durur ve Unity <c>Update</c> döngüsü koşmaz (TD-873); kare ile
+    /// <para><b>Neden yazıldı:</b> gizli sekmede <c>requestAnimationFrame</c> durur ve Unity <c>Update</c> döngüsü koşmaz; kare ile
     /// pompalanan zamanlayıcı kalp atışını kaçırır. <c>setTimeout</c> gizli sekmede de (kısılmış olarak) çalışır; süre dolunca jslib bu sınıfın
     /// statik geri çağrısını çağırır ve <see cref="Fired"/> olayı <c>HostTimerScheduler.Fire</c>'a bağlanır: kare gerekmez.</para>
     ///

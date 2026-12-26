@@ -4,12 +4,12 @@ using System.Collections.Generic;
 namespace OpenPlay.Http
 {
     /// <summary>
-    /// <c>Set-Cookie</c> yanıt başlıklarından yalnız CSRF çerezinin değerini okuyan ayrıştırıcı (SPEC-0198 P25, DESIGN §12.82).
+    /// <c>Set-Cookie</c> yanıt başlıklarından yalnız CSRF çerezinin değerini okuyan ayrıştırıcı.
     ///
     /// <para><b>Neden yazıldı:</b> yerel taşıma (<c>UseCookies = false</c>) çerez motoru taşımaz; sunucu <c>GET /v1/auth/csrf</c> ve her
     /// CSRF korumalı mutasyon yanıtında mühürlü CSRF çerezini yalnız <c>Set-Cookie</c>'de döndürür. SDK bu tek çerezi elle okuyup bellekte tutar.
     /// Oturum ve yenileme çerezleri (<c>__Secure-crx.session</c>, <c>__Secure-crx.refresh</c>) aynı yanıtlarda gelse bile asla alınmaz
-    /// (spec §7 invariant 1): ayrıştırıcı yalnız tam ad eşleşmesini kabul eder.</para>
+    ///: ayrıştırıcı yalnız tam ad eşleşmesini kabul eder.</para>
     /// </summary>
     internal static class SetCookieParser
     {

@@ -6,7 +6,7 @@ namespace OpenPlay.Support
     /// İç yardımcılar: yapılandırma hatası üretimi, null koruması ve metadata süzgeci.
     ///
     /// <para><b>Neden yazıldı:</b> hata nesnesine giren her metin tek bir süzgeçten geçmeli ki URL, belirteç ya da parola
-    /// yanlışlıkla bir alana yazılsa bile istisna ve günlükler sır taşımasın (spec §7 invariant 9; TS <c>safeMetadata</c>).</para>
+    /// yanlışlıkla bir alana yazılsa bile istisna ve günlükler sır taşımasın (TS <c>safeMetadata</c>).</para>
     /// </summary>
     internal static class Guard
     {

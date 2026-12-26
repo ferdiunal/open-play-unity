@@ -1,63 +1,62 @@
 namespace OpenPlay
 {
     /// <summary>
-    /// SDK hata kategorisi (spec §8.8; TS <c>ErrorKind</c> ile aynı 17 değer).
+    /// The category of an SDK error (the same 17 values as the TypeScript <c>ErrorKind</c>).
     ///
-    /// <para><b>Neden yazıldı:</b> uygulama kodu iletiye bakmadan <see cref="OpenPlayException.Kind"/> ile karar verir; kategori
-    /// sabittir, serbest metin değildir (AGENTS §11: enum tek gerçek kaynaktır). Yeni değer eklenince eksik <c>switch</c> kolları
-    /// derleme uyarısı verir.</para>
+    /// <para>Application code decides on <see cref="OpenPlayException.Kind"/> without reading the message; the category is fixed, never free text.
+    /// Adding a value makes incomplete <c>switch</c> statements produce a compiler warning.</para>
     /// </summary>
     public enum ErrorKind
     {
-        /// <summary>API hata durumu (HTTP 4xx/5xx).</summary>
+        /// <summary>An API error status (HTTP 4xx or 5xx).</summary>
         Http,
 
-        /// <summary>Bağlantı koptu; mutasyon uygulanmış olabilir.</summary>
+        /// <summary>The connection dropped; the mutation may have been applied.</summary>
         Network,
 
-        /// <summary>Toplam süre sınırı doldu.</summary>
+        /// <summary>The total time limit elapsed.</summary>
         Timeout,
 
-        /// <summary>Çağıran <c>CancellationToken</c> ile iptal etti.</summary>
+        /// <summary>The caller cancelled with a <c>CancellationToken</c>.</summary>
         Cancelled,
 
-        /// <summary>Girdi ya da yanıt pinli sözleşmeye uymuyor.</summary>
+        /// <summary>The input or the response does not match the pinned contract.</summary>
         Contract,
 
-        /// <summary>Güvensiz ya da bozuk yapılandırma (örn. <c>http</c> taşıma, loopback dışı adres).</summary>
+        /// <summary>Unsafe or invalid configuration (for example plain <c>http</c> transport or a non-loopback address).</summary>
         Configuration,
 
-        /// <summary>Cursor döngüsü ya da sayfa sınırı aşıldı.</summary>
+        /// <summary>A cursor loop or the page limit was exceeded.</summary>
         Pagination,
 
-        /// <summary>Pin, üretim ya da dosya reddi.</summary>
+        /// <summary>A pin, generation or file rejection.</summary>
         Codegen,
 
-        /// <summary>Oyuncu oturumu yeniden doğrulama istiyor.</summary>
+        /// <summary>The player session needs to be authenticated again.</summary>
         Auth,
 
-        /// <summary>Yanıt gelmeden önce sunucu işlemi uygulamış olabilir; aynı anahtarla sorgulanmalıdır.</summary>
+        /// <summary>The server may have applied the operation before the reply was lost; look it up with the same key.</summary>
         UnknownOutcome,
 
-        /// <summary>Sır deposu ya da yerel saklama kullanılamıyor.</summary>
+        /// <summary>The secret store or local storage is unavailable.</summary>
         Storage,
 
-        /// <summary>Realtime soket ya da protokol yaşam döngüsü hatası.</summary>
+        /// <summary>A realtime socket or protocol lifecycle error.</summary>
         Realtime,
 
-        /// <summary>Kuyruk ya da arabellek kapasitesi dolu; sessiz düşürme yapılmadı.</summary>
+        /// <summary>A queue or buffer is full; nothing was dropped silently.</summary>
         Backpressure,
 
-        /// <summary>Plugin şema/protokol pini istemciyle uyuşmuyor.</summary>
+        /// <summary>The plugin schema or protocol pin does not match the client.</summary>
         UpgradeRequired,
 
-        /// <summary>Özellik bu platformda ya da bu SDK sürümünde sunulmuyor.</summary>
+        /// <summary>The feature is not available on this platform or in this SDK version.</summary>
         CapabilityUnavailable,
 
-        /// <summary>İstemci kapatıldı; yeni iş başlatılamaz.</summary>
+        /// <summary>The client was disposed; no new work can start.</summary>
         Disposed,
 
-        /// <summary>Kapsam ya da oturum nesli değişti; eski iş çitle durduruldu.</summary>
+        /// <summary>The scope or the session generation changed; the stale work was fenced off.</summary>
         ScopeChanged,
     }
 }

@@ -10,7 +10,7 @@ using Newtonsoft.Json.Linq;
 namespace OpenPlay.Json
 {
     /// <summary>
-    /// <see cref="IJsonCodec"/>'in Newtonsoft.Json 13 uygulaması (P23, DESIGN §12.82). Newtonsoft'a dokunan TEK dosya.
+    /// <see cref="IJsonCodec"/>'in Newtonsoft.Json 13 uygulaması. Newtonsoft'a dokunan TEK dosya.
     ///
     /// <para><b>Neden yazıldı:</b> Unity'de <c>com.unity.nuget.newtonsoft-json</c> 3.2.1 ile gelir; S1'de Linux Mono ve IL2CPP
     /// altında JSON/bellek sınamalarından geçti (U1/U2, T12; Android U6 ertelendi, D-2). Sağlam sayı ve sıra davranışı için ayrıştırma

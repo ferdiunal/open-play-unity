@@ -4,9 +4,9 @@ using System.Collections.Generic;
 namespace OpenPlay.Realtime
 {
     /// <summary>
-    /// Girdi (<c>Input</c>) onayının sonucu (Rust <c>RealtimeAckStatus</c>; SPEC-0198 P29).
+    /// Girdi (<c>Input</c>) onayının sonucu (Rust <c>RealtimeAckStatus</c>).
     ///
-    /// <para><b>Neden yazıldı:</b> sunucunun <c>Ack.status</c> dizgesi enum'dur (AGENTS §11); tel dizgesi yalnız <see cref="FrameEnums"/> kanalından geçer,
+    /// <para><b>Neden yazıldı:</b> sunucunun <c>Ack.status</c> dizgesi enum'dur; tel dizgesi yalnız <see cref="FrameEnums"/> kanalından geçer,
     /// bilinmeyen değer sessizce geçilmez (<see cref="ErrorKind.Contract"/>).</para>
     /// </summary>
     public enum RealtimeAckStatus
@@ -28,7 +28,7 @@ namespace OpenPlay.Realtime
     }
 
     /// <summary>
-    /// Sunucunun tel üzerinde bildirdiği hata kodu (Rust <c>RealtimeErrorCode</c>; SPEC-0198 P29).
+    /// Sunucunun tel üzerinde bildirdiği hata kodu (Rust <c>RealtimeErrorCode</c>).
     ///
     /// <para><b>Neden yazıldı:</b> hata <c>Error</c> çerçevesinde makine kodu olarak gelir; uygulama ve bağlantı yaşam döngüsü bu enum ile karar verir.</para>
     /// </summary>
@@ -77,7 +77,7 @@ namespace OpenPlay.Realtime
         Error,
     }
 
-    /// <summary>İstemci çerçevesinin türü (Rust <c>ClientRealtimeFrame</c> etiketi; <c>Command</c> S2b'dir).</summary>
+    /// <summary>İstemci çerçevesinin türü (Rust <c>ClientRealtimeFrame</c> etiketi).</summary>
     internal enum ClientFrameKind
     {
         Authenticate,
@@ -88,7 +88,7 @@ namespace OpenPlay.Realtime
     }
 
     /// <summary>
-    /// Realtime çerçeve enum'ları için TEK dönüştürücü kanal: enum ↔ tel dizgesi (SPEC-0198 P29, spec §7 invariant 8, AGENTS §11).
+    /// Realtime çerçeve enum'ları için TEK dönüştürücü kanal: enum ↔ tel dizgesi.
     ///
     /// <para><b>Neden yazıldı:</b> elle <c>switch</c> dizgesi yazmak yasaktır; dönüşüm burada, her enum için kapsamlı <c>switch</c> ile tanımlıdır
     /// (yeni varyant eklenince derleme/sınama kırılır). Okuma yönü büyük/küçük harf DUYARLIdır ve bilinmeyen dizge <c>false</c> döner.</para>

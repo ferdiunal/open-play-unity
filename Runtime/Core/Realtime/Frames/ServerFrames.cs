@@ -5,12 +5,12 @@ using OpenPlay.Json;
 namespace OpenPlay.Realtime
 {
     /// <summary>
-    /// Çözülmüş bir sunucu çerçevesinin taban türü (SPEC-0198 P29).
+    /// Çözülmüş bir sunucu çerçevesinin taban türü.
     ///
     /// <para><b>Neden yazıldı:</b> <see cref="FrameCodec.DecodeServerFrame"/> çıktısı kapalı bir birleşimdir; her alt tür Rust
     /// <c>ServerRealtimeFrame</c> varyantının birebir alan kümesini taşır (<c>deny_unknown_fields</c>). Sayaçlar <c>long</c>'tur (dizgeden kayıpsız okunur);
     /// <see cref="JsonValue"/> yükler kopyalanmadan tutulur. <c>CommandResult</c>, <c>DurableRecovery</c> ve <c>DurableEvent</c> geçerli çözülür ama bu kesimde
-    /// eylemsizdir (davranış S2b/TD-863).</para>
+    /// eylemsizdir (davranış).</para>
     /// </summary>
     internal abstract class ServerFrame
     {

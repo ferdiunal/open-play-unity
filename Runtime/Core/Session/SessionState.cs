@@ -4,11 +4,11 @@ using System.Globalization;
 namespace OpenPlay.Session
 {
     /// <summary>
-    /// Oyuncu oturumunun sırsız anlık görüntüsü (SPEC-0198 §8.3, spec §7 invariant 9).
+    /// A snapshot of the player session without secrets.
     ///
-    /// <para><b>Neden yazıldı:</b> arayüz oturumun durumunu ve kimliğini bu nesneden okur. Oturum ve yenileme belirteçleri, bootstrap sırrı ve parola
-    /// bu nesneye ASLA girmez; <see cref="ToString"/> yalnız durumu ve üretimi yazar (e-posta dahil kişisel veri yazılmaz).
-    /// Oturum açık değilken kimlik ve profil alanları <c>null</c>'dır (profil unutulur).</para>
+    /// <para>The UI reads the session status and identity from this object. Session and refresh tokens, the bootstrap secret and passwords NEVER enter it;
+    /// <see cref="ToString"/> writes only the status and the generation (no personal data, email included).
+    /// While no session is open the identity and profile fields are <c>null</c> (the profile is forgotten).</para>
     /// </summary>
     public sealed class SessionState
     {
@@ -32,32 +32,32 @@ namespace OpenPlay.Session
             Email = email;
         }
 
-        /// <summary>Durum makinesi değeri.</summary>
+        /// <summary>The state machine value.</summary>
         public SessionStatus Status { get; }
 
-        /// <summary>İstemcinin bağlı olduğu ortam kimliği.</summary>
+        /// <summary>The environment id the client is bound to.</summary>
         public Guid EnvironmentId { get; }
 
-        /// <summary>Kapsam üretimi (generation): oturum her kurulduğunda, kapandığında ya da yenilendiğinde artar; eski işlemleri çitlemek içindir.</summary>
+        /// <summary>The scope generation: it increases every time a session is established, ended or renewed, and fences off stale operations.</summary>
         public long Generation { get; }
 
-        /// <summary>Oyuncu kimliği; yalnız <see cref="SessionStatus.Authenticated"/> iken dolu.</summary>
+        /// <summary>The player id; set only while <see cref="SessionStatus.Authenticated"/>.</summary>
         public Guid? PlayerId { get; }
 
-        /// <summary>Sunucu oturum kimliği; yalnız <see cref="SessionStatus.Authenticated"/> iken dolu.</summary>
+        /// <summary>The server session id; set only while <see cref="SessionStatus.Authenticated"/>.</summary>
         public Guid? SessionId { get; }
 
-        /// <summary>Oturum misafir mi (<c>null</c>: sunucu bildirmedi ya da oturum yok).</summary>
+        /// <summary>Whether the session is a guest session (<c>null</c>: the server did not say, or there is no session).</summary>
         public bool? IsGuest { get; }
 
-        /// <summary>Görünen ad (profil okuması yoksa ya da geçersizse <c>null</c>).</summary>
+        /// <summary>The display name (<c>null</c> when there is no profile read or it is invalid).</summary>
         public string DisplayName { get; }
 
-        /// <summary>E-posta adresi (misafir ve e-postasız oturumlarda <c>null</c>).</summary>
+        /// <summary>The email address (<c>null</c> for guests and for sessions without an email).</summary>
         public string Email { get; }
 
-        /// <summary>Yalnız durum ve üretim; belirteç, e-posta ve ad yazılmaz.</summary>
-        /// <returns>Sırsız özet.</returns>
+        /// <summary>Only the status and the generation; tokens, email and name are not written.</summary>
+        /// <returns>A summary without secrets.</returns>
         public override string ToString()
         {
             return "SessionState(status=" + Status + ", generation=" + Generation.ToString(CultureInfo.InvariantCulture) + ")";

@@ -7,7 +7,7 @@ namespace OpenPlay.Support
     /// <summary>
     /// Bellek tabanlı <see cref="ISecretStore"/>.
     ///
-    /// <para><b>Neden yazıldı:</b> testlerin ve kalıcı depo vermeyen tüketicilerin varsayılanıdır (spec §8.2, P24); sırlar yalnız süreç
+    /// <para><b>Neden yazıldı:</b> testlerin ve kalıcı depo vermeyen tüketicilerin varsayılanıdır; sırlar yalnız süreç
     /// ömrü boyunca yaşar, yeniden başlatmada kaybolur. Bu yüzden misafir kimliği oturumlar arası KORUNMAZ; kalıcılık isteyen
     /// <c>PlayerPrefsSecretStore</c> (Unity, "güvenli depo DEĞİL") ya da kendi deposunu verir.</para>
     ///

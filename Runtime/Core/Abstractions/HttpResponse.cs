@@ -7,7 +7,7 @@ namespace OpenPlay.Transport
     /// <see cref="IHttpTransport"/>'un döndürdüğü HTTP yanıtı.
     ///
     /// <para><b>Neden yazıldı:</b> <c>Set-Cookie</c> gibi çok değerli başlıkların ayrı girdiler olarak görünmesi gerekir
-    /// (CSRF çerezini elle ayıklayan <c>SetCookieParser</c> virgülle birleştirilmiş tek dizgeye güvenemez; DESIGN §12.82).
+    /// (CSRF çerezini elle ayıklayan <c>SetCookieParser</c> virgülle birleştirilmiş tek dizgeye güvenemez).
     /// Bu yüzden başlıklar sıralı çift listesidir ve okuma büyük/küçük harf duyarsızdır.</para>
     /// </summary>
     public sealed class HttpResponse

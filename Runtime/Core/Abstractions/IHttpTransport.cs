@@ -7,7 +7,7 @@ namespace OpenPlay.Transport
     /// Çekirdeğin HTTP'ye çıkış kapısı.
     ///
     /// <para><b>Neden yazıldı:</b> <c>OpenPlay.Core</c> platform HTTP yığınını bilmez (yerelde <c>HttpClient</c>, WebGL'de
-    /// <c>UnityWebRequest</c>); oturum ve plugin mantığı bu arayüze karşı yazılır ve sahte uygulamayla sınanır (DESIGN §12.81).</para>
+    /// <c>UnityWebRequest</c>); oturum ve plugin mantığı bu arayüze karşı yazılır ve sahte uygulamayla sınanır.</para>
     ///
     /// <para><b>Sözleşme (implementer'ın uyması gerekenler):</b> (1) yönlendirme izlenmez; (2) çerez saklanmaz ya da tekrar
     /// gönderilmez, yalnız verilen <c>Cookie</c> başlığı gider; (3) <c>Set-Cookie</c> yanıt başlıklarında her değer ayrı girdidir;

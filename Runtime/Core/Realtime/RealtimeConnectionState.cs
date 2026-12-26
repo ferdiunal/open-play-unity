@@ -4,9 +4,9 @@ using System.Text;
 namespace OpenPlay.Realtime
 {
     /// <summary>
-    /// <see cref="RealtimeClient"/>'in gözlemlenebilir yaşam döngüsü fazı (SPEC-0198 P29).
+    /// <see cref="RealtimeClient"/>'in gözlemlenebilir yaşam döngüsü fazı.
     ///
-    /// <para><b>Neden yazıldı:</b> oyun arayüzü bağlantı fazını enum ile okur (AGENTS §11); TS'in <c>backoff</c>/<c>recovering</c> fazları
+    /// <para><b>Neden yazıldı:</b> oyun arayüzü bağlantı fazını enum ile okur; TS'in <c>backoff</c>/<c>recovering</c> fazları
     /// burada <see cref="Reconnecting"/> altında, <c>reauthRequired</c>/<c>upgradeRequired</c> ise <see cref="Idle"/> + <see cref="RealtimeClient.LastError"/> olarak görünür.</para>
     /// </summary>
     public enum RealtimeConnectionState
@@ -37,7 +37,7 @@ namespace OpenPlay.Realtime
     }
 
     /// <summary>
-    /// Son soket kapanışının güvenli özeti (TS <c>RealtimeCloseInfo</c> portu).
+    /// Son soket kapanışının güvenli özeti.
     ///
     /// <para><b>Neden yazıldı:</b> uygulama soketin NEDEN düştüğünü (ağ 1006, sunucu AFK 4100, kendi protokol kapatmamız) ayırt edebilsin; ham olay,
     /// bilet ya da iç istisna taşınmaz. Neden metni denetim karakterlerinden arındırılır ve en çok <see cref="MaxReasonLength"/> karakterdir.</para>

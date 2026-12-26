@@ -21,6 +21,9 @@ namespace OpenPlay.Realtime
             internal RealtimeSubscription Existing;
             internal bool FullResync;
             internal TaskCompletionSource<RealtimeSubscription> Source;
+
+            /// <summary>Abonelik kurulur kurulmaz, sonraki çerçeve işlenmeden önce çağrılır (dinleyici bağlamak için); olmayabilir.</summary>
+            internal Action<RealtimeSubscription> Created;
         }
 
         private sealed class PendingLeave
@@ -36,6 +39,7 @@ namespace OpenPlay.Realtime
             internal RealtimeSubscription Subscription;
             internal long InputSeq;
             internal int InputEpoch;
+            internal long SentMs;
             internal TaskCompletionSource<RealtimeInputResult> Source;
         }
 
@@ -82,7 +86,16 @@ namespace OpenPlay.Realtime
         /// <see cref="ErrorKind.Realtime"/> (bağlantı hazır değil: <see cref="RealtimeConnectionState.IdleClosed"/> dahil), <see cref="ErrorKind.Backpressure"/> (64 abonelik),
         /// sunucunun hata çerçevesi eşlemesi (<see cref="ErrorKind.Auth"/>, <see cref="ErrorKind.Realtime"/>), <see cref="ErrorKind.Disposed"/>, <see cref="ErrorKind.ScopeChanged"/>.
         /// </exception>
-        internal async Task<RealtimeSubscription> JoinAsync(RealtimeModuleDescriptor module, RealtimeTarget target, CancellationToken cancellationToken)
+        internal Task<RealtimeSubscription> JoinAsync(RealtimeModuleDescriptor module, RealtimeTarget target, CancellationToken cancellationToken)
+        {
+            return JoinAsync(module, target, null, cancellationToken);
+        }
+
+        /// <summary>
+        /// <see cref="JoinAsync(RealtimeModuleDescriptor, RealtimeTarget, CancellationToken)"/> ile aynı; <paramref name="created"/> abonelik kurulunca, ilk anlık görüntü
+        /// işlenmeden önce çağrılır, böylece dinleyici hiçbir durumu kaçırmaz.
+        /// </summary>
+        internal async Task<RealtimeSubscription> JoinAsync(RealtimeModuleDescriptor module, RealtimeTarget target, Action<RealtimeSubscription> created, CancellationToken cancellationToken)
         {
             if (module == null) throw new ArgumentNullException(nameof(module));
             if (target == null) throw new ArgumentNullException(nameof(target));
@@ -103,9 +116,10 @@ namespace OpenPlay.Realtime
                     Module = module,
                     Target = target,
                     Source = new TaskCompletionSource<RealtimeSubscription>(TaskCreationOptions.RunContinuationsAsynchronously),
+                    Created = created,
                 };
                 _joins[requestId] = pending;
-                send = SendFrameAsync(link, wire);
+                send = SendFrameAsync(link, ClientFrameKind.Join, wire);
             }
             try
             {
@@ -190,7 +204,7 @@ namespace OpenPlay.Realtime
                 var wire = _frames.EncodeLeave(requestId, subscription.Id);
                 source = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
                 _leaves[requestId] = new PendingLeave { RequestId = requestId, Subscription = subscription, Source = source };
-                send = SendFrameAsync(link, wire);
+                send = SendFrameAsync(link, ClientFrameKind.Leave, wire);
             }
             try
             {
@@ -233,7 +247,7 @@ namespace OpenPlay.Realtime
                     throw new OpenPlayException(ErrorKind.Contract, null, 0, "realtime_rate_metadata_invalid", "realtime.input");
                 }
                 // Pencere ve istemci hız sınırı sıra numarası harcanmadan uygulanır; reddedilen gönderim sunucuda boşluk (ResyncRequired) üretmez.
-                if (!subscription.Window.TryEnter(InputWindow.Capacity(_rt.MaxPendingInputs, spec.Burst)))
+                if (!subscription.Window.TryEnter(InputWindow.Capacity(Math.Max(_rt.MaxPendingInputs, spec.MinPendingInputs), spec.Burst)))
                 {
                     throw new OpenPlayException(ErrorKind.Backpressure, null, 0, null, "realtime.input");
                 }
@@ -266,10 +280,11 @@ namespace OpenPlay.Realtime
                     Subscription = subscription,
                     InputSeq = seq,
                     InputEpoch = subscription.InputEpoch,
+                    SentMs = _scheduler.NowMs,
                     Source = new TaskCompletionSource<RealtimeInputResult>(TaskCreationOptions.RunContinuationsAsynchronously),
                 };
                 _inputs[requestId] = pending;
-                send = SendFrameAsync(link, wire);
+                send = SendFrameAsync(link, ClientFrameKind.Input, wire);
             }
             try
             {
@@ -326,6 +341,7 @@ namespace OpenPlay.Realtime
             {
                 subscription = new RealtimeSubscription(this, pending.Module, pending.Target, frame.SubscriptionId);
                 _subscriptions.Add(subscription);
+                pending.Created?.Invoke(subscription);
             }
             pending.Source.TrySetResult(subscription);
         }
@@ -347,6 +363,7 @@ namespace OpenPlay.Realtime
             if (frame.InputSeq != pending.InputSeq) throw new OpenPlayException(ErrorKind.Contract, null, 0, "realtime_ack_sequence_mismatch", OpSocket);
             _inputs.Remove(frame.RequestId);
             pending.Subscription.Window.Exit();
+            LinkMeter.Sample(_scheduler.NowMs - pending.SentMs);
             pending.Source.TrySetResult(new RealtimeInputResult(frame.Status, frame.InputSeq, frame.Revision));
             // Aynı sıra boşluğunun boru hattındaki diğer ResyncRequired onayları, resync başlatıldıktan (dönem arttıktan) sonra gelir; yalnız sonucu kapanır.
             if (frame.Status == RealtimeAckStatus.ResyncRequired && pending.InputEpoch == pending.Subscription.InputEpoch) RequestFullResyncLocked(pending.Subscription);
@@ -362,7 +379,26 @@ namespace OpenPlay.Realtime
             if (accepted != null && _joinFlights.TryGetValue(subscription, out var flight) && subscription.StateLocked == RealtimeSubscriptionState.Live && flight.IsCompleted) _joinFlights.Remove(subscription);
         }
 
-        private void PostAction(Action action) => Post(action);
+        /// <summary>
+        /// Katılmanın son çerçevesi. Durumu olan ama henüz hiç yazılmamış bir sahne (örneğin boş aktarma odası) anlık görüntü göndermez; sunucu katılmayı bu çerçeveyle
+        /// bitirir, dolayısıyla abonelik burada canlı olur ve ilk yazan bu istemci olabilir. Bilinmeyen ya da bırakılmış kimlik yok sayılır.
+        /// </summary>
+        private void HandleDurableRecovery(Link link, DurableRecoveryFrame frame)
+        {
+            lock (_gate)
+            {
+                if (!Current(link)) return;
+                foreach (var subscription in _subscriptions)
+                {
+                    if (subscription.Id != frame.SubscriptionId) continue;
+                    subscription.MarkRecovered();
+                    return;
+                }
+            }
+        }
+
+        /// <summary>Abonelik olaylarını olay bağlamında çalıştırır.</summary>
+        internal void PostAction(Action action) => Post(action);
 
         // ------------------------------------------------------------------ hata çerçevesi: korelasyon ve resync
 
@@ -518,7 +554,7 @@ namespace OpenPlay.Realtime
                 var wire = _frames.EncodeJoin(requestId, subscription.Module.PluginId, subscription.Module.ModuleId, subscription.Target, null);
                 joined = new TaskCompletionSource<RealtimeSubscription>(TaskCreationOptions.RunContinuationsAsynchronously);
                 _joins[requestId] = new PendingJoin { RequestId = requestId, Module = subscription.Module, Target = subscription.Target, Existing = subscription, FullResync = fullResync, Source = joined };
-                send = SendFrameAsync(link, wire);
+                send = SendFrameAsync(link, ClientFrameKind.Join, wire);
             }
             try
             {
@@ -533,6 +569,12 @@ namespace OpenPlay.Realtime
             AssertRecoveryAlive(subscription, link);
             await WaitForRecoveryAsync(subscription);
             AssertRecoveryAlive(subscription, link);
+        }
+
+        /// <summary>Waits until the subscription can be written to; fails when the join does not finish.</summary>
+        internal Task WaitUntilLiveAsync(RealtimeSubscription subscription, CancellationToken cancellationToken)
+        {
+            return WithCancellation(WaitForRecoveryAsync(subscription), cancellationToken);
         }
 
         private Task WaitForRecoveryAsync(RealtimeSubscription subscription)
@@ -610,6 +652,8 @@ namespace OpenPlay.Realtime
             _inputs.Clear();
         }
 
+        private bool HasWorkLocked() => _subscriptions.Count > 0 || _joins.Count > 0 || _leaves.Count > 0 || _inputs.Count > 0;
+
         private void MarkSubscriptionsRecoveringLocked()
         {
             foreach (var subscription in _subscriptions) subscription.MarkRecovering();
@@ -626,10 +670,10 @@ namespace OpenPlay.Realtime
 
         private Guid NewRequestId() => Guid.Parse(PluginPaths.NewUuid(_random));
 
-        /// <summary>Kilit altında başlatılan, sonucu beklenmeyen bir gönderimi izler; hata olursa <paramref name="onFailure"/> çağrılır.</summary>
+        /// <summary>Kilit altında başlatılan, sonucu beklenmeyen bir yeniden katılma gönderimini izler; hata olursa <paramref name="onFailure"/> çağrılır.</summary>
         private void FireSend(Link link, string wire, Action<Exception> onFailure)
         {
-            SendFrameAsync(link, wire).ContinueWith(
+            SendFrameAsync(link, ClientFrameKind.Join, wire).ContinueWith(
                 t =>
                 {
                     if (t.IsFaulted) onFailure(t.Exception.InnerException);

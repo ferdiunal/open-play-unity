@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 namespace OpenPlay.Realtime
 {
     /// <summary>
-    /// Kimlik doğrulanmış realtime bağlantısının oyun yüzü (SPEC-0198 P29/P30).
+    /// Kimlik doğrulanmış realtime bağlantısının oyun yüzü.
     ///
     /// <para><b>Neden yazıldı:</b> <see cref="RealtimeClient.ConnectAsync"/> bu tutamağı döndürür; abonelik açma ve bağlantıyı kapatma buradan yapılır.
     /// Tutamak ince bir cephedir: durumu ve yaşam döngüsünü <see cref="RealtimeClient"/> yönetir, bu yüzden yeniden bağlanma sonrası aynı tutamak geçerli kalır.</para>

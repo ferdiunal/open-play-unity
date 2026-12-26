@@ -1,0 +1,17 @@
+{
+  "name": "OpenPlay.Samples.RoomMatch",
+  "rootNamespace": "OpenPlay.Samples",
+  "references": [
+    "OpenPlay.Core",
+    "OpenPlay.Unity"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

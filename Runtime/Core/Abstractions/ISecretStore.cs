@@ -7,7 +7,7 @@ namespace OpenPlay.Support
     /// Kalıcı sırların (misafir bootstrap sırrı, yenileme belirteci) deposu.
     ///
     /// <para><b>Neden yazıldı:</b> SDK sırları diske kendisi yazmaz; Unity'de <c>PlayerPrefs</c> ("güvenli depo DEĞİL" etiketli),
-    /// testte bellek ya da hatalı depo bağlanır (DESIGN §12.82).</para>
+    /// testte bellek ya da hatalı depo bağlanır.</para>
     ///
     /// <para><b>Sözleşme:</b> anahtar opak dizgedir (<c>guest-bootstrap:v1:...</c>, <c>refresh:v1:...</c>); değer asla günlüğe,
     /// istisna iletisine ya da <c>ToString()</c>'e girmez; olmayan anahtar için <see cref="GetAsync"/> <c>null</c> döner; her işlem

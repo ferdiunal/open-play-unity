@@ -6,7 +6,7 @@ using OpenPlay.Json;
 namespace OpenPlay.Plugins
 {
     /// <summary>
-    /// Plugin isteklerinin elle yazılmış doğrulayıcıları ve sorgu dizgesi kodlayıcısı (SPEC-0198 P27; TS <c>validPluginPath</c> / <c>appendQuery</c> portu).
+    /// Plugin isteklerinin elle yazılmış doğrulayıcıları ve sorgu dizgesi kodlayıcısı.
     ///
     /// <para><b>Neden yazıldı:</b> yol, anahtar adı ve başlık değerleri ağa çıkmadan karakter taramasıyla doğrulanır (<c>Regex</c> kullanılmaz: Global Constraints).
     /// Sorgu dizgesi <c>URLSearchParams</c> ile aynı biçimdedir (boşluk <c>+</c>, <c>*-._</c> ve harf/rakam dışı <c>%XX</c>).</para>

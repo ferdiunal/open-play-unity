@@ -3,7 +3,7 @@ using OpenPlay.Json;
 namespace OpenPlay.Plugins
 {
     /// <summary>
-    /// Başarıyla uygulanmış bir komutun alındısı (SPEC-0198 P27).
+    /// Başarıyla uygulanmış bir komutun alındısı.
     ///
     /// <para><b>Neden yazıldı:</b> çağıran sonucu <see cref="Body"/> (ham <see cref="JsonValue"/>; <c>int64</c> alanlar ondalık metin kalır) ile
     /// okur ve <see cref="IdempotencyKey"/> ile işlemi sonradan sorgulayabilir.</para>
@@ -47,7 +47,7 @@ namespace OpenPlay.Plugins
     }
 
     /// <summary>
-    /// Komut sonuç sorgusunun cevabı (SPEC-0198 P27; TS <c>PluginCommandLookup</c>).
+    /// Komut sonuç sorgusunun cevabı (TS <c>PluginCommandLookup</c>).
     ///
     /// <para><b>Neden yazıldı:</b> yanıtı kaybolan komutun uygulanıp uygulanmadığı kör yeniden oynatmayla değil, aynı anahtarla sorgulanarak öğrenilir.</para>
     /// </summary>

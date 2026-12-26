@@ -4,7 +4,7 @@ namespace OpenPlay
     /// Bir mutasyonun (komut) sunucuya teslim durumu.
     ///
     /// <para><b>Neden yazıldı:</b> yanıtı kaybolan bir komutun uygulanıp uygulanmadığı belirsizdir; çağıran, güvenli yeniden
-    /// denemenin (aynı <c>Idempotency-Key</c> ile sorgu) mümkün olup olmadığını bu durumdan okur (spec §7 invariant 7).</para>
+    /// denemenin (aynı <c>Idempotency-Key</c> ile sorgu) mümkün olup olmadığını bu durumdan okur.</para>
     /// </summary>
     public enum DeliveryState
     {

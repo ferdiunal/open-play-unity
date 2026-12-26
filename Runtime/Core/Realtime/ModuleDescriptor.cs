@@ -6,7 +6,7 @@ namespace OpenPlay.Realtime
     /// Bir realtime modülünün girdi (<c>input</c>) tanımı: artifact <c>modules.&lt;ad&gt;.input</c> girdisi.
     ///
     /// <para><b>Neden yazıldı:</b> istemci hız sınırı ve boyut kapısı sunucunun bildirdiği değerlerle çalışır; değerler doğrulanmadan taşınır
-    /// (kötü biçimli üst veri Görev 13'te <see cref="ErrorKind.Contract"/> ile GÖNDERİM SIRASINDA kapanır, sessizce yutulmaz).</para>
+    /// (kötü biçimli üst veri 'te <see cref="ErrorKind.Contract"/> ile GÖNDERİM SIRASINDA kapanır, sessizce yutulmaz).</para>
     /// </summary>
     public sealed class RealtimeInputSpec
     {
@@ -39,6 +39,12 @@ namespace OpenPlay.Realtime
 
         /// <summary>Sunucu burst'ü ya da <c>null</c>.</summary>
         public int? Burst { get; }
+
+        /// <summary>
+        /// At least this many inputs may wait for their answer, whatever <see cref="RealtimeOptions.MaxPendingInputs"/> says. Set for modules of the SDK that send many
+        /// small messages, where a player far from the server would otherwise lose some.
+        /// </summary>
+        internal int MinPendingInputs { get; set; }
     }
 
     /// <summary>
@@ -77,7 +83,7 @@ namespace OpenPlay.Realtime
     /// Abone olunacak realtime modülünün tanımı: eklenti, modül kimliği, girdi ve (varsa) durum.
     ///
     /// <para><b>Neden yazıldı:</b> <c>Join</c>/<c>Input</c> çerçeveleri <c>pluginId</c> + <c>moduleId</c> taşır ve girdi/anlık görüntü doğrulaması modülün
-    /// üst verisiyle yapılır; üretilmiş package-ride bağlaması (Görev 14) bu tanımı üretir. Plugin bağlamasındaki <c>OpenPlay.Plugins.ModuleDescriptor</c>
+    /// üst verisiyle yapılır; üretilmiş package-ride bağlaması bu tanımı üretir. Plugin bağlamasındaki <c>OpenPlay.Plugins.ModuleDescriptor</c>
     /// yalnız kimlik/ad taşır; bu tür realtime çalışma zamanı üst verisini ekler (adlar çakışmasın diye <c>Realtime</c> öneki taşır).</para>
     /// </summary>
     public sealed class RealtimeModuleDescriptor

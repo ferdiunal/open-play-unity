@@ -1,20 +1,20 @@
 {
-  "artifact_sha256": "166c63d5462503d8392427b00eaeed2b4ece5ab49597cb5750d08c4c9a83df4c",
-  "generator_sha256": "45ca31de4485324a712e983518cb2825b85aef0d4219ac2f7ad3f66f173e7d55",
+  "artifact_sha256": "0cddccdf1e7a9dac081e9f049a9f1c4350db18566d825c135f7dca4e169933f1",
+  "generator_sha256": "af4e2c0eac498aa307af84a432c9719626d5c59716add9cd9c945094f53a777f",
   "generator_version": 1,
   "outputs": {
-    "Runtime/PackageRide/Generated/Binding.cs": "e2bdbec496561b9175418c1e80bd280e3504eccd13aa612e2bde6da4c5b95808",
-    "Runtime/PackageRide/Generated/Enums.cs": "d4f3fba9e8827bf81ee030a485e6f276238c90e70081824729be64deef6cb30e",
-    "Runtime/PackageRide/Generated/Models.cs": "98567e82936ccd9b188ab983c23a70908bc7af410a9fdd3b781fbf8553c57099",
-    "Runtime/PackageRide/Generated/PluginWire.cs": "14160ab7ac5975a1c82172ccfbd05a360b449680c424839494c74681e102ecb2",
-    "Runtime/PackageRide/Generated/Typed.cs": "42ec356d09d6a92732da0a756d37f80f5940d89f08a6efdf05d267298f9dd488"
+    "Runtime/PackageRide/Generated/Binding.cs": "98126458d27f5bd846527e757d7130ecf1cce953f9b6eb1d860109b412265c42",
+    "Runtime/PackageRide/Generated/Enums.cs": "f76f6cedfd2629a291b3a632b3139937a928ea96a124befa9f8019fb1f07fa06",
+    "Runtime/PackageRide/Generated/Models.cs": "156c74850e27aee1c91c71871d8a999471415b5af1b9ea2f27945a7008bcd601",
+    "Runtime/PackageRide/Generated/PluginWire.cs": "2455e9059a77dfb9ac4e805b8dede2eb8d27087d6db4c1d0db73f069a9b07fbd",
+    "Runtime/PackageRide/Generated/Typed.cs": "45d4a2111194689a15fa6f34f27fd3afc1cc92483eb6ccba7707c53d694777a2"
   },
   "plugin": {
     "codecProfile": "plugin-v1-decimal-int64",
     "pluginId": "package-ride",
     "protocolVersion": 1,
-    "schemaSha256": "1eee8da3b7a15bf771845c7540b320e384a4d3178538468cc7ba970debac327d",
-    "version": "1.43.0"
+    "schemaSha256": "6228383c3948f44345e0ebde41c75d5d7b5bfeed0fea32f5a312f9d68a0d2ac3",
+    "version": "1.44.0"
   },
-  "support_sha256": "82ca996c43969764b1539ed1056ca87baec9a26ea3fa1fbcf6c8c0a326b248b6"
+  "support_sha256": "ff882fddeb151b3f78402ec3aea31d2634a9f01363ede31f5d003a5c52eb7f1a"
 }

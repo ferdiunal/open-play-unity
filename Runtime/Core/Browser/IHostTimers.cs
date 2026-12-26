@@ -1,10 +1,10 @@
 namespace OpenPlay.Browser
 {
     /// <summary>
-    /// Ana makinenin (WebGL'de tarayıcının JS çalışma zamanı) zaman kaynağı ve zamanlayıcıları (SPEC-0198 P39, DESIGN §12.86).
+    /// Ana makinenin (WebGL'de tarayıcının JS çalışma zamanı) zaman kaynağı ve zamanlayıcıları.
     ///
     /// <para><b>Neden yazıldı:</b> gizli sekmede tarayıcı <c>requestAnimationFrame</c>'i durdurur ve Unity <c>Update</c> döngüsü koşmaz; kare ile
-    /// pompalanan zamanlayıcı kalp atışını kaçırır (TD-873). <c>setTimeout</c> gizli sekmede de (kısılmış olarak) çalışır; bu dikiş çekirdeği
+    /// pompalanan zamanlayıcı kalp atışını kaçırır. <c>setTimeout</c> gizli sekmede de (kısılmış olarak) çalışır; bu dikiş çekirdeği
     /// Unity'siz tutarak zamanlayıcıyı ana makineye bağlar ve <c>dotnet test</c> ile sınanabilir kılar.</para>
     ///
     /// <para><b>Sözleşme:</b> <see cref="SetTimeout"/> geri çağrıyı HEMEN çalıştırmaz (ana makinenin bir sonraki turunda <see cref="HostTimerScheduler.Fire"/>

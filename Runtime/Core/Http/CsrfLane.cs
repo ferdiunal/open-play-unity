@@ -7,7 +7,7 @@ using OpenPlay.Support;
 namespace OpenPlay.Http
 {
     /// <summary>
-    /// CSRF çift gönderim şeridi: seri kilit, döner çift ve 403'te tek yeniden gönderim (SPEC-0198 P25, DESIGN §12.82; TS <c>#mutation</c> portu).
+    /// CSRF çift gönderim şeridi: seri kilit, döner çift ve 403'te tek yeniden gönderim.
     ///
     /// <para><b>Neden yazıldı:</b> sunucu CSRF belirtecini tek kullanımlık tutar ve her kabulde döndürür. Eşzamanlı iki mutasyon aynı
     /// belirteci harcayıp ikincisini 403'e düşürürdü; bu yüzden mutasyonlar <see cref="AsyncLock"/> ile seri gider ve her yanıttaki

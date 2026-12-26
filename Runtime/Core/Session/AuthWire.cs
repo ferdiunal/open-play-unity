@@ -45,7 +45,7 @@ namespace OpenPlay.Session
     }
 
     /// <summary>
-    /// Auth uçlarının ELLE yazılmış tel tipleri: istek gövdesi kurucuları ve yanıt çözücüleri (SPEC-0198 P24, DESIGN §12.82, TD-1026).
+    /// Auth uçlarının ELLE yazılmış tel tipleri: istek gövdesi kurucuları ve yanıt çözücüleri.
     ///
     /// <para><b>Neden yazıldı:</b> auth DTO'ları küçüktür ve sunucu serde'sinde sabittir; üretilmiş istemci bu kesimde kazanç getirmez. İstek gövdeleri
     /// snake_case (<c>bootstrap_token</c>, <c>refresh_token</c> ...), <c>GET /v1/auth/session</c> yanıtı camelCase (<c>displayName</c>, <c>email</c>) +
@@ -62,6 +62,7 @@ namespace OpenPlay.Session
         internal const string SignInPath = "/v1/auth/sign-in/email";
         internal const string UpgradePath = "/v1/auth/guest/upgrade/email";
         internal const string ChangePasswordPath = "/v1/auth/change-password";
+        internal const string DeleteAccountPath = "/v1/auth/account/delete";
         internal const string ForgotPasswordPath = "/v1/auth/forgot-password";
         internal const string ResetPasswordPath = "/v1/auth/reset-password";
         internal const string DisplayNamePath = "/v1/auth/session/display-name";
@@ -82,6 +83,13 @@ namespace OpenPlay.Session
         /// <summary><c>{"old_password","new_password"}</c> (parola değiştirme).</summary>
         internal static JsonValue ChangePasswordBody(IJsonCodec codec, string oldPassword, string newPassword)
             => Obj(codec, "old_password", oldPassword, "new_password", newPassword);
+
+        /// <summary><c>{"confirm": "delete_my_account"}</c> (hesap silme); the wire string is the enum's only spelling.</summary>
+        internal static JsonValue DeleteAccountBody(IJsonCodec codec, AccountDeleteConfirmation confirm)
+        {
+            if (confirm != AccountDeleteConfirmation.DeleteMyAccount) throw new ArgumentOutOfRangeException(nameof(confirm));
+            return Obj(codec, "confirm", "delete_my_account");
+        }
 
         /// <summary><c>{"email"}</c> (sıfırlama bağlantısı isteği).</summary>
         internal static JsonValue ForgotBody(IJsonCodec codec, string email) => Obj(codec, "email", email);

@@ -7,8 +7,7 @@ using OpenPlay.Plugins;
 namespace OpenPlay.Realtime
 {
     /// <summary>
-    /// Realtime çerçeve kodlayıcısı/çözücüsü: 5 istemci çerçevesi kodlanır, sunucu çerçevelerinin 10'u çözülür (SPEC-0198 P29, DESIGN §12.84;
-    /// Rust <c>ClientRealtimeFrame</c>/<c>ServerRealtimeFrame</c> ve TS <c>realtime.ts</c> portu).
+    /// Realtime çerçeve kodlayıcısı/çözücüsü: 5 istemci çerçevesi kodlanır, sunucu çerçevelerinin 10'u çözülür.
     ///
     /// <para><b>Neden yazıldı:</b> tel biçimi tek yerde, JSON dikişi (<see cref="IJsonCodec"/>) üstünden durur; <c>RealtimeClient</c> yalnız türlenmiş
     /// çerçeve görür. <b>Kanonik istemci kodlaması:</b> kompakt JSON, <c>type</c> ilk, alanlar Rust bildirim sırasında, isteğe bağlı alan <c>null</c> ise

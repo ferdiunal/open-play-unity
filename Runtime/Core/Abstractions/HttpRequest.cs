@@ -6,7 +6,7 @@ namespace OpenPlay.Transport
     /// <summary>
     /// <see cref="IHttpTransport"/>'a verilen tek bir HTTP isteği.
     ///
-    /// <para><b>Neden yazıldı:</b> çekirdek hiçbir platform HTTP türünü bilmez (DESIGN §12.81); bütün REST trafiği bu değişmez
+    /// <para><b>Neden yazıldı:</b> çekirdek hiçbir platform HTTP türünü bilmez; bütün REST trafiği bu değişmez
     /// değer nesnesiyle taşıma katmanına iner. Başlıklar sıralı çift listesidir: aynı ad birden çok kez gönderilebilir ve
     /// <c>Cookie</c>/<c>x-csrf-token</c> gibi başlıkların tam olarak ne gittiği sınamada kaydedilebilir.</para>
     /// </summary>

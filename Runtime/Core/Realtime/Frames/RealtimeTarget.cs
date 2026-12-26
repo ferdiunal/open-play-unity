@@ -19,9 +19,9 @@ namespace OpenPlay.Realtime
     }
 
     /// <summary>
-    /// <c>Join</c> hedefi: <see cref="PlayerSelf"/>, <see cref="Room"/>, <see cref="Scene"/> ya da <see cref="InterestSet"/> (SPEC-0198 P29).
+    /// <c>Join</c> hedefi: <see cref="PlayerSelf"/>, <see cref="Room"/>, <see cref="Scene"/> ya da <see cref="InterestSet"/>.
     ///
-    /// <para><b>Neden yazıldı:</b> hedef serbest metin değil, kapalı bir birleşimdir (AGENTS §11); tel biçimi <c>{"kind":"Room","roomId":"..."}</c>
+    /// <para><b>Neden yazıldı:</b> hedef serbest metin değil, kapalı bir birleşimdir; tel biçimi <c>{"kind":"Room","roomId":"..."}</c>
     /// (alan adları camelCase) yalnız çerçeve kodlayıcısında üretilir ve çözülür. Kimlikler sunucunun verdiği opak UUID'lerdir; ham arka uç anahtarı
     /// ya da joker değildir. Nesne değişmezdir ve değer eşitliği taşır.</para>
     /// </summary>

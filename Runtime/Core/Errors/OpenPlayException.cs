@@ -4,25 +4,24 @@ using OpenPlay.Support;
 namespace OpenPlay
 {
     /// <summary>
-    /// SDK'nın tek hata türü (spec §8.8; TS <c>CrxError</c> karşılığı).
+    /// The single error type of the SDK.
     ///
-    /// <para><b>Neden yazıldı:</b> uygulama <see cref="Kind"/>, <see cref="Status"/> ve <see cref="Code"/> ile karar verir; ham
-    /// yanıt gövdesi, istek adresi, başlıklar, belirteçler ve iç istisna ZİNCİRİ bu türe girmez (spec §7 invariant 9). Metin
-    /// alanları (<see cref="Code"/>, <see cref="Operation"/>, <see cref="Reference"/>, <see cref="Reason"/>) yalnız
-    /// <c>[A-Za-z0-9._:-]{1,128}</c> desenine uyarsa korunur, aksi halde <c>null</c> olur. <see cref="Exception.Message"/> sabit biçimlidir
-    /// (<c>OpenPlay SDK: Kind (Status)</c>); <see cref="ToString"/> yığın izi ve iç istisna yazmaz.</para>
+    /// <para>An application decides on <see cref="Kind"/>, <see cref="Status"/> and <see cref="Code"/>; the raw response body, the request address, headers, tokens
+    /// and the inner exception CHAIN never enter this type. The text fields (<see cref="Code"/>, <see cref="Operation"/>, <see cref="Reference"/>,
+    /// <see cref="Reason"/>) are kept only when they match <c>[A-Za-z0-9._:-]{1,128}</c>, otherwise they are <c>null</c>. <see cref="Exception.Message"/> has a fixed format
+    /// (<c>OpenPlay SDK: Kind (Status)</c>); <see cref="ToString"/> writes no stack trace and no inner exception.</para>
     /// </summary>
     public sealed class OpenPlayException : Exception
     {
-        /// <summary>Hata nesnesini oluşturur.</summary>
-        /// <param name="kind">Sabit hata kategorisi.</param>
-        /// <param name="status">Gerçek HTTP durum kodu; yerel/bağlantı hatasında <c>null</c>.</param>
-        /// <param name="attempts">Gerçekten yapılan HTTP deneme sayısı; gönderim öncesi 0.</param>
-        /// <param name="code">Sunucunun makine kodu (örn. <c>account_banned</c>); desene uymazsa <c>null</c> olur.</param>
-        /// <param name="operation">Güvenli işlem etiketi (örn. <c>auth.sign_in_email</c>); desene uymazsa <c>null</c> olur.</param>
-        /// <param name="deliveryState">Mutasyon teslim durumu; mutasyon değilse <c>null</c>.</param>
-        /// <param name="reference">Sonuç referansı (sır içeremez); desene uymazsa <c>null</c> olur.</param>
-        /// <param name="reason">Sunucunun makine nedeni (örn. <c>insufficient_balance</c>); desene uymazsa <c>null</c> olur.</param>
+        /// <summary>Creates the error object.</summary>
+        /// <param name="kind">The fixed error category.</param>
+        /// <param name="status">The real HTTP status code; <c>null</c> for a local or connection error.</param>
+        /// <param name="attempts">The number of HTTP attempts actually made; 0 before anything was sent.</param>
+        /// <param name="code">The server's machine code (for example <c>account_banned</c>); <c>null</c> if it does not match the pattern.</param>
+        /// <param name="operation">A safe operation label (for example <c>auth.sign_in_email</c>); <c>null</c> if it does not match the pattern.</param>
+        /// <param name="deliveryState">The delivery state of a mutation; <c>null</c> when the call is not a mutation.</param>
+        /// <param name="reference">A result reference (it cannot carry a secret); <c>null</c> if it does not match the pattern.</param>
+        /// <param name="reason">The server's machine reason (for example <c>insufficient_balance</c>); <c>null</c> if it does not match the pattern.</param>
         public OpenPlayException(
             ErrorKind kind,
             int? status = null,
@@ -44,32 +43,40 @@ namespace OpenPlay
             Reason = Guard.SafeMetadata(reason);
         }
 
-        /// <summary>Sabit hata kategorisi.</summary>
+        /// <summary>The fixed error category.</summary>
         public ErrorKind Kind { get; }
 
-        /// <summary>Gerçek HTTP durum kodu; yerel/bağlantı hatasında <c>null</c>.</summary>
+        /// <summary>The real HTTP status code; <c>null</c> for a local or connection error.</summary>
         public int? Status { get; }
 
-        /// <summary>Gerçekten yapılan HTTP deneme sayısı; gönderim öncesi 0.</summary>
+        /// <summary>The number of HTTP attempts actually made; 0 before anything was sent.</summary>
         public int Attempts { get; }
 
-        /// <summary>Süzülmüş makine kodu ya da <c>null</c>.</summary>
+        /// <summary>The sanitized machine code, or <c>null</c>.</summary>
         public string Code { get; }
 
-        /// <summary>Süzülmüş işlem etiketi ya da <c>null</c>.</summary>
+        /// <summary>The sanitized operation label, or <c>null</c>.</summary>
         public string Operation { get; }
 
-        /// <summary>Mutasyonun teslim durumu ya da <c>null</c>.</summary>
+        /// <summary>The delivery state of the mutation, or <c>null</c>.</summary>
         public DeliveryState? DeliveryState { get; }
 
-        /// <summary>Süzülmüş sonuç referansı ya da <c>null</c>.</summary>
+        /// <summary>The sanitized result reference, or <c>null</c>.</summary>
         public string Reference { get; }
 
-        /// <summary>Süzülmüş ret nedeni ya da <c>null</c>.</summary>
+        /// <summary>The sanitized rejection reason, or <c>null</c>.</summary>
         public string Reason { get; }
 
-        /// <summary>Yalnız kategori, durum, kod ve işlem içeren tek satırlık gösterim (yığın izi ve iç istisna yok).</summary>
-        /// <returns>Örn. <c>OpenPlayException: kind=Http status=403 code=account_banned operation=auth.sign_in_email</c>.</returns>
+        /// <summary>Whether the server understood the request and refused it for <paramref name="reason"/> (HTTP 422).</summary>
+        /// <param name="reason">The machine reason, for example <c>room_full</c>.</param>
+        /// <returns><c>true</c> when the server gave exactly this reason.</returns>
+        public bool IsRejection(string reason)
+        {
+            return Status == 422 && reason != null && string.Equals(Reason, reason, StringComparison.Ordinal);
+        }
+
+        /// <summary>A one-line representation with only the category, status, code and operation (no stack trace and no inner exception).</summary>
+        /// <returns>For example <c>OpenPlayException: kind=Http status=403 code=account_banned operation=auth.sign_in_email</c>.</returns>
         public override string ToString()
         {
             var text = "OpenPlayException: kind=" + Kind;

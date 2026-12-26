@@ -9,7 +9,7 @@ namespace OpenPlay.Unity
     /// <para><b>Neden yazıldı:</b> çekirdek <c>Task.Delay</c>/<c>System.Threading.Timer</c> kullanmaz (WebGL'de tamamlanmaz);
     /// zaman yalnız <see cref="PumpedScheduler"/> üzerinden ilerler. Bu sınıf o pompayı Unity ana iş parçacığında, her kare
     /// <see cref="MainThreadPump"/> tarafından <see cref="Pump"/> çağrılarak sürer. Sıralama ve iptal mantığı çekirdekte
-    /// <c>dotnet test</c> ile sınanmıştır (DESIGN §12.81); burada yalnız ince bir sarmalayıcı vardır.</para>
+    /// <c>dotnet test</c> ile sınanmıştır; burada yalnız ince bir sarmalayıcı vardır.</para>
     /// </summary>
     public sealed class UpdateScheduler : IScheduler
     {

@@ -3,7 +3,7 @@ using System;
 namespace OpenPlay.Realtime
 {
     /// <summary>
-    /// İstemci tarafı sıkı girdi hız sınırı: abonelik başına jeton kovası (SPEC-0146 D2; TS <c>takeInputToken</c> portu).
+    /// İstemci tarafı sıkı girdi hız sınırı: abonelik başına jeton kovası.
     ///
     /// <para><b>Neden yazıldı:</b> sunucu abonelik başına <c>burst</c> kapasiteli, <c>ratePerSecond</c> dolumlu bir kova uygular; boru hattıyla dürüst istemci
     /// bu sınıra takılırsa ret sıra boşluğu (<c>ResyncRequired</c>) üretir. İstemci kovası 0,5 sn jitter payıyla daha sıkıdır (kapasite

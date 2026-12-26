@@ -7,7 +7,7 @@ using OpenPlay.Transport;
 namespace OpenPlay.Http
 {
     /// <summary>
-    /// Başarılı (2xx) bir REST yanıtı: durum, ham yanıt (başlıklar için) ve ayrıştırılmış JSON gövde (SPEC-0198 P25).
+    /// Başarılı (2xx) bir REST yanıtı: durum, ham yanıt (başlıklar için) ve ayrıştırılmış JSON gövde.
     ///
     /// <para><b>Neden yazıldı:</b> plugin yanıtları gövdeyle birlikte <c>x-crx-message-type</c> / <c>x-crx-schema-version</c> başlıklarını da
     /// okur; boru hattı ham gövdeyi dışarı vermez, yalnız <see cref="JsonValue"/> verir.</para>
@@ -40,7 +40,7 @@ namespace OpenPlay.Http
     }
 
     /// <summary>
-    /// Bir istek/yanıt değişiminin sonucu: başarı ya da hata, ve yanıtın taşıdığı döner CSRF çifti (SPEC-0198 P25).
+    /// Bir istek/yanıt değişiminin sonucu: başarı ya da hata, ve yanıtın taşıdığı döner CSRF çifti.
     ///
     /// <para><b>Neden yazıldı:</b> <see cref="CsrfLane"/> hata yanıtındaki döner çifti de benimsemeli ve 403'ün CSRF katmanı reddi mi uç reddi mi
     /// olduğuna karar vermelidir; bu bilgi <c>OpenPlayException</c> üzerinde taşınamaz (üye listesi sabittir), bu yüzden değişim sonucu
@@ -83,7 +83,7 @@ namespace OpenPlay.Http
     }
 
     /// <summary>
-    /// Uç işleyicisinin reddettiği (CSRF katmanını geçmiş) hata istisnalarının işareti (TS <c>ENDPOINT_REJECTIONS</c> portu).
+    /// Uç işleyicisinin reddettiği (CSRF katmanını geçmiş) hata istisnalarının işareti.
     ///
     /// <para><b>Neden yazıldı:</b> misafir sırrı ancak uç reddinde döndürülür, yanlış parola 403'ü CSRF reddinden ayrılır; istisnanın üye listesi
     /// sabit olduğundan işaret zayıf bir tabloda tutulur ve istisna çöpe gidince kaybolur.</para>

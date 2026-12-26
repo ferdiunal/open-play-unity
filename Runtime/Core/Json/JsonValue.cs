@@ -6,7 +6,7 @@ namespace OpenPlay.Json
     /// <summary>
     /// Kopyasız JSON değer tutamağı: <see cref="IJsonCodec"/> + o kodlayıcıya ait opak <see cref="Handle"/>.
     ///
-    /// <para><b>Neden yazıldı:</b> çekirdek hiçbir JSON kitaplığı türünü bilmez (P23); Newtonsoft yalnız
+    /// <para><b>Neden yazıldı:</b> çekirdek hiçbir JSON kitaplığı türünü bilmez; Newtonsoft yalnız
     /// <c>Json/Newtonsoft/</c> klasöründedir. Bu yapı dikişin tek veri türüdür: ayrıştırılmış bir ağacın düğümlerine
     /// işaret eder, ağacı kopyalamaz (aynı düğümden iki okuma aynı <see cref="Handle"/>'ı verir). Kodlayıcıyı değiştirmek
     /// (örn. Newtonsoft yerine yedek bir ayrıştırıcı) çekirdeğin geri kalanını etkilemez.</para>

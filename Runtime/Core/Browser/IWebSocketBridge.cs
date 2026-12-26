@@ -3,7 +3,7 @@ using System;
 namespace OpenPlay.Browser
 {
     /// <summary>
-    /// Tarayıcının <c>WebSocket</c>'ine çıkış kapısı (SPEC-0198 P40, DESIGN §12.86); WebGL'de jslib köprüsü, testte sahte köprü arkasındadır.
+    /// Tarayıcının <c>WebSocket</c>'ine çıkış kapısı; WebGL'de jslib köprüsü, testte sahte köprü arkasındadır.
     ///
     /// <para><b>Neden yazıldı:</b> WebGL'de <c>System.Net.WebSockets</c> çalışmaz; soket JS'de yaşar ve mesaj dizgeleri JS'de tutulur. Soket mantığı
     /// (kuyruk, 256 KiB sınırı, kapanış, zaman aşımı) Unity'siz <see cref="BridgedRealtimeSocket"/>'tedir ve bu arayüzle <c>dotnet test</c>

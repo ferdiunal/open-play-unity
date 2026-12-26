@@ -7,7 +7,7 @@ namespace OpenPlay.Json
     ///
     /// <para><b>Neden yazıldı:</b> sunucu yanıtlarını ayrıştıran kod "eksik alan", "yanlış tür" ve "sığmayan sayı" durumlarının
     /// her birinde ham <see cref="InvalidOperationException"/> yerine sır taşımayan, sabit biçimli bir hata görmelidir
-    /// (spec §7 invariant 8: bilinmeyen/uyumsuz değer <c>Contract</c> hatasıdır).</para>
+    /// (bilinmeyen/uyumsuz değer <c>Contract</c> hatasıdır).</para>
     /// </summary>
     public static class JsonValueExtensions
     {

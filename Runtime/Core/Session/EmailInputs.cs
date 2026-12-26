@@ -3,7 +3,7 @@ using OpenPlay.Support;
 namespace OpenPlay.Session
 {
     /// <summary>
-    /// E-posta ile kayıt girdisi (<c>POST /v1/auth/sign-up/email</c>; SPEC-0198 S2.3).
+    /// E-posta ile kayıt girdisi (<c>POST /v1/auth/sign-up/email</c>; .3).
     ///
     /// <para><b>Neden yazıldı:</b> parola <see cref="SecretText"/> olarak taşınır: <c>ToString()</c>, hata ayıklayıcı ve günlükler onu göstermez.
     /// Taşıma sınırları istek atılmadan denetlenir (e-posta 3..320, parola 1..1024, görünen ad 1..256, C0/DEL kontrol karakteri yok); parola
@@ -68,6 +68,27 @@ namespace OpenPlay.Session
         /// <summary>Girdinin hiçbir alanını göstermeyen metin.</summary>
         /// <returns>Sabit metin.</returns>
         public override string ToString() => nameof(ChangePasswordInput);
+    }
+
+    /// <summary>The explicit confirmation a player must give before their account is deleted.</summary>
+    public enum AccountDeleteConfirmation
+    {
+        /// <summary>No confirmation was given; the request is rejected before anything is sent.</summary>
+        None = 0,
+
+        /// <summary>The player confirmed they want their account permanently deleted.</summary>
+        DeleteMyAccount = 1,
+    }
+
+    /// <summary>Input of <see cref="PlayerSession.DeleteAccountAsync"/> (<c>POST /v1/auth/account/delete</c>).</summary>
+    public sealed class DeleteAccountInput
+    {
+        /// <summary>The explicit confirmation; must be <see cref="AccountDeleteConfirmation.DeleteMyAccount"/>.</summary>
+        public AccountDeleteConfirmation Confirm { get; set; }
+
+        /// <summary>Text that shows no field of the input.</summary>
+        /// <returns>A constant string.</returns>
+        public override string ToString() => nameof(DeleteAccountInput);
     }
 
     /// <summary>Parola sıfırlama bağlantısı isteme girdisi (<c>POST /v1/auth/forgot-password</c>); sunucu yanıtı adres varlığını sızdırmaz.</summary>

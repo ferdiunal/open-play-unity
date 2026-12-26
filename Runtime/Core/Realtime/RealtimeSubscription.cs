@@ -9,10 +9,10 @@ namespace OpenPlay.Realtime
     /// <summary>Bir aboneliğin yaşam evresi.</summary>
     public enum RealtimeSubscriptionState
     {
-        /// <summary>Sunucuya katıldı ya da yeniden katılıyor; durumlu modülde ilk anlık görüntü bekleniyor (girdi gönderilemez).</summary>
+        /// <summary>Sunucuya katıldı ya da yeniden katılıyor; katılmanın bitmesi (ilk anlık görüntü ya da sahne boşsa <c>DurableRecovery</c>) bekleniyor, girdi gönderilemez.</summary>
         Recovering,
 
-        /// <summary>Canlı: anlık görüntü alındı (ya da modül durumsuz); girdi gönderilebilir.</summary>
+        /// <summary>Canlı: anlık görüntü alındı, sahnenin boş olduğu bildirildi ya da modül durumsuz; girdi gönderilebilir.</summary>
         Live,
 
         /// <summary>Bırakıldı, bağlantı kapatıldı ya da kurtarma başarısız oldu; terminal.</summary>
@@ -20,7 +20,7 @@ namespace OpenPlay.Realtime
     }
 
     /// <summary>
-    /// Bir hedefe açılmış realtime aboneliği (SPEC-0198 S2.5 ikinci yarı; TS <c>RealtimeSubscriptionImpl</c> portu).
+    /// Bir hedefe açılmış realtime aboneliği (.5 ikinci yarı).
     ///
     /// <para><b>Neden yazıldı:</b> oyun bir modüle bir kez abone olur; yeniden bağlanma, tam yeniden eşitleme ve sunucunun verdiği abonelik kimliğinin değişmesi
     /// bu nesneyi DEĞİŞTİRMEZ (çağıranın başvurusu sabit kalır, <see cref="SubscriptionId"/> güncellenir). Anlık görüntüler kaynak başına (<c>resourceId</c>)
@@ -43,6 +43,7 @@ namespace OpenPlay.Realtime
         private bool _fullResyncAttempted;
         private int _droppedSnapshots;
         private TaskCompletionSource<bool> _recovery;
+        private OpenPlayException _lastError;
 
         internal RealtimeSubscription(RealtimeClient owner, RealtimeModuleDescriptor module, RealtimeTarget target, Guid id)
         {
@@ -59,6 +60,18 @@ namespace OpenPlay.Realtime
 
         /// <summary>Modül üst verisi sınırını aşan bir anlık görüntü görünür biçimde düşürüldüğünde tetiklenir (sessiz düşürme yok).</summary>
         public event Action<ModuleSnapshot> SnapshotDropped;
+
+        /// <summary>
+        /// Raised when <see cref="State"/> changes (on <see cref="OpenPlayOptions.EventContext"/>). <see cref="RealtimeSubscriptionState.Stale"/> is the last one:
+        /// the subscription is over, <see cref="LastError"/> says why.
+        /// </summary>
+        public event Action<RealtimeSubscriptionState> StateChanged;
+
+        /// <summary>Why the subscription ended; <c>null</c> while it is in use.</summary>
+        public OpenPlayException LastError
+        {
+            get { lock (_owner.SyncRoot) return _lastError; }
+        }
 
         /// <summary>Abone olunan modül.</summary>
         public RealtimeModuleDescriptor Module { get; }
@@ -121,7 +134,7 @@ namespace OpenPlay.Realtime
 
         internal int InputEpoch => _inputEpoch;
 
-        /// <summary>Dayanıklı imleç (S2'de hiç oluşmaz; kural S2b için yerinde, bkz. <c>HandleResyncErrorLocked</c>).</summary>
+        /// <summary>Durable cursor; never set in this version (see <c>HandleResyncErrorLocked</c>).</summary>
         internal Guid? Cursor => null;
 
         internal void ReplaceId(Guid id) => _id = id;
@@ -168,7 +181,7 @@ namespace OpenPlay.Realtime
             _inputEpoch++;
             if (_state == RealtimeSubscriptionState.Stale) return;
             SettleRecovery(new OpenPlayException(ErrorKind.Realtime, null, 0, "realtime_recovery_interrupted", "realtime.recovery"));
-            _state = Module.HasState ? RealtimeSubscriptionState.Recovering : RealtimeSubscriptionState.Live;
+            Move(Module.HasState ? RealtimeSubscriptionState.Recovering : RealtimeSubscriptionState.Live);
             ClearSnapshots();
         }
 
@@ -182,7 +195,7 @@ namespace OpenPlay.Realtime
             Bucket.Reset();
             Window.Clear();
             if (fullResync) ClearSnapshots();
-            _state = Module.HasState ? RealtimeSubscriptionState.Recovering : RealtimeSubscriptionState.Live;
+            Move(Module.HasState ? RealtimeSubscriptionState.Recovering : RealtimeSubscriptionState.Live);
             if (_state == RealtimeSubscriptionState.Live)
             {
                 _fullResyncAttempted = false;
@@ -194,9 +207,32 @@ namespace OpenPlay.Realtime
         {
             _leaving = false;
             _fullResyncAttempted = false;
-            _state = RealtimeSubscriptionState.Stale;
+            _lastError = error;
+            Move(RealtimeSubscriptionState.Stale);
             SettleRecovery(error);
             ClearSnapshots();
+        }
+
+        /// <summary>Sunucu katılmayı bitirdi: anlık görüntü gelmediyse sahne boştur; abonelik yine de canlıdır.</summary>
+        internal void MarkRecovered()
+        {
+            if (_state != RealtimeSubscriptionState.Recovering) return;
+            Move(RealtimeSubscriptionState.Live);
+            _fullResyncAttempted = false;
+            SettleRecovery(null);
+        }
+
+        private void Move(RealtimeSubscriptionState state)
+        {
+            if (_state == state) return;
+            _state = state;
+            var handler = StateChanged;
+            if (handler == null) return;
+            foreach (var listener in handler.GetInvocationList())
+            {
+                var target = (Action<RealtimeSubscriptionState>)listener;
+                _owner.PostAction(() => target(state));
+            }
         }
 
         internal Task WaitForRecovery()
@@ -227,7 +263,9 @@ namespace OpenPlay.Realtime
                 dropped = snapshot;
                 return null;
             }
-            if (_snapshots.TryGetValue(frame.ResourceId, out var previous) && previous.StreamEpoch == frame.StreamEpoch)
+            // Eski bir akış döneminden geç kalan durum, yeni dönemin durumunu ezemez.
+            if (_snapshots.TryGetValue(frame.ResourceId, out var previous) && frame.StreamEpoch < previous.StreamEpoch) return null;
+            if (previous != null && previous.StreamEpoch == frame.StreamEpoch)
             {
                 if (frame.Revision < previous.Revision) return null;
                 if (frame.Revision == previous.Revision)
@@ -239,7 +277,7 @@ namespace OpenPlay.Realtime
             _snapshots[frame.ResourceId] = snapshot;
             _fingerprints[frame.ResourceId] = json;
             _latest = snapshot;
-            _state = RealtimeSubscriptionState.Live;
+            Move(RealtimeSubscriptionState.Live);
             _fullResyncAttempted = false;
             SettleRecovery(null);
             return snapshot;

@@ -1076,6 +1076,12 @@ namespace OpenPlay.PackageRide
         /// <summary>`id` alanı.</summary>
         public string Id { get; set; }
 
+        /// <summary>`image` alanı (isteğe bağlı; null = yok).</summary>
+        public string Image { get; set; }
+
+        /// <summary>`model` alanı (isteğe bağlı; null = yok).</summary>
+        public string Model { get; set; }
+
         /// <summary>`name` alanı.</summary>
         public string Name { get; set; }
 
@@ -1109,6 +1115,8 @@ namespace OpenPlay.PackageRide
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("gripCenti", PluginWire.WriteInt32(codec, GripCenti, 0L, 10000L)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("icon", PluginWire.WriteString(codec, Icon, 0, 8, 0)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("id", PluginWire.WriteString(codec, Id, 0, 32, 0)));
+            if (Image != null) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("image", PluginWire.WriteString(codec, Image, 0, 256, 0)));
+            if (Model != null) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("model", PluginWire.WriteString(codec, Model, 0, 256, 0)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("name", PluginWire.WriteString(codec, Name, 0, 96, 0)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("note", PluginWire.WriteString(codec, Note, 0, 256, 0)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("passengers", PluginWire.WriteBool(codec, Passengers)));
@@ -1132,6 +1140,10 @@ namespace OpenPlay.PackageRide
             var f_GripCenti = PluginWire.ReadInt32(reader.Require("gripCenti"), 0L, 10000L);
             var f_Icon = PluginWire.ReadString(reader.Require("icon"), 0, 8, 0);
             var f_Id = PluginWire.ReadString(reader.Require("id"), 0, 32, 0);
+            string f_Image = default;
+            if (reader.TryTake("image", out var e24)) f_Image = PluginWire.ReadString(e24, 0, 256, 0);
+            string f_Model = default;
+            if (reader.TryTake("model", out var e25)) f_Model = PluginWire.ReadString(e25, 0, 256, 0);
             var f_Name = PluginWire.ReadString(reader.Require("name"), 0, 96, 0);
             var f_Note = PluginWire.ReadString(reader.Require("note"), 0, 256, 0);
             var f_Passengers = PluginWire.ReadBool(reader.Require("passengers"));
@@ -1148,6 +1160,8 @@ namespace OpenPlay.PackageRide
                 GripCenti = f_GripCenti,
                 Icon = f_Icon,
                 Id = f_Id,
+                Image = f_Image,
+                Model = f_Model,
                 Name = f_Name,
                 Note = f_Note,
                 Passengers = f_Passengers,
@@ -1181,7 +1195,7 @@ namespace OpenPlay.PackageRide
         {
             if (codec == null) throw new global::System.ArgumentNullException(nameof(codec));
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("contracts", PluginWire.WriteArray<string>(codec, Contracts, 0, 8, e24 => PluginWire.WriteString(codec, e24, 0, 32, 0))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("contracts", PluginWire.WriteArray<string>(codec, Contracts, 0, 8, e26 => PluginWire.WriteString(codec, e26, 0, 32, 0))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("durationMultiplierBp", PluginWire.WriteInt32(codec, DurationMultiplierBp, 0L, 100000L)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("payoutMultiplierBp", PluginWire.WriteInt32(codec, PayoutMultiplierBp, 0L, 100000L)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("price", PluginWire.WriteInt32(codec, Price, 0L, 1000000L)));
@@ -1195,7 +1209,7 @@ namespace OpenPlay.PackageRide
         public static CatalogVehicleContract FromJson(OpJson.JsonValue value)
         {
             var reader = new PluginWire.ObjectReader(value);
-            var f_Contracts = PluginWire.ReadArray<string>(reader.Require("contracts"), 0, 8, e25 => PluginWire.ReadString(e25, 0, 32, 0));
+            var f_Contracts = PluginWire.ReadArray<string>(reader.Require("contracts"), 0, 8, e27 => PluginWire.ReadString(e27, 0, 32, 0));
             var f_DurationMultiplierBp = PluginWire.ReadInt32(reader.Require("durationMultiplierBp"), 0L, 100000L);
             var f_PayoutMultiplierBp = PluginWire.ReadInt32(reader.Require("payoutMultiplierBp"), 0L, 100000L);
             var f_Price = PluginWire.ReadInt32(reader.Require("price"), 0L, 1000000L);
@@ -1318,7 +1332,7 @@ namespace OpenPlay.PackageRide
         {
             if (codec == null) throw new global::System.ArgumentNullException(nameof(codec));
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("challenges", PluginWire.WriteArray<Challenge>(codec, Challenges, 4, 4, e26 => PluginWire.WriteModel(codec, e26))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("challenges", PluginWire.WriteArray<Challenge>(codec, Challenges, 4, 4, e28 => PluginWire.WriteModel(codec, e28))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("seasonRevision", codec.String("package-ride.progression/v1")));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("serverNowMs", PluginWire.WriteInt64(codec, ServerNowMs, 0L, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("today", PluginWire.WriteModel(codec, Today)));
@@ -1334,7 +1348,7 @@ namespace OpenPlay.PackageRide
         public static ChallengeBoard FromJson(OpJson.JsonValue value)
         {
             var reader = new PluginWire.ObjectReader(value);
-            var f_Challenges = PluginWire.ReadArray<Challenge>(reader.Require("challenges"), 4, 4, e27 => Challenge.FromJson(e27));
+            var f_Challenges = PluginWire.ReadArray<Challenge>(reader.Require("challenges"), 4, 4, e29 => Challenge.FromJson(e29));
             reader.RequireTag("seasonRevision", "package-ride.progression/v1");
             var f_ServerNowMs = PluginWire.ReadInt64(reader.Require("serverNowMs"), 0L, long.MaxValue);
             var f_Today = ChallengeToday.FromJson(reader.Require("today"));
@@ -1496,7 +1510,7 @@ namespace OpenPlay.PackageRide
         {
             if (codec == null) throw new global::System.ArgumentNullException(nameof(codec));
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("cities", PluginWire.WriteArray<CityCensusEntry>(codec, Cities, 3, 3, e28 => PluginWire.WriteModel(codec, e28))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("cities", PluginWire.WriteArray<CityCensusEntry>(codec, Cities, 3, 3, e30 => PluginWire.WriteModel(codec, e30))));
             return codec.Object(fields);
         }
 
@@ -1507,7 +1521,7 @@ namespace OpenPlay.PackageRide
         public static CityCensus FromJson(OpJson.JsonValue value)
         {
             var reader = new PluginWire.ObjectReader(value);
-            var f_Cities = PluginWire.ReadArray<CityCensusEntry>(reader.Require("cities"), 3, 3, e29 => CityCensusEntry.FromJson(e29));
+            var f_Cities = PluginWire.ReadArray<CityCensusEntry>(reader.Require("cities"), 3, 3, e31 => CityCensusEntry.FromJson(e31));
             reader.Finish();
             return new CityCensus
             {
@@ -1606,7 +1620,7 @@ namespace OpenPlay.PackageRide
             if (codec == null) throw new global::System.ArgumentNullException(nameof(codec));
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("cityId", PluginWire.WriteEnum<CityRosterCityId>(codec, CityId, CityRosterCityIdWire.ToWire)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("drivers", PluginWire.WriteArray<CityRosterDriver>(codec, Drivers, 0, 48, e30 => PluginWire.WriteModel(codec, e30))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("drivers", PluginWire.WriteArray<CityRosterDriver>(codec, Drivers, 0, 48, e32 => PluginWire.WriteModel(codec, e32))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("ready", PluginWire.WriteBool(codec, Ready)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("serverNowMs", PluginWire.WriteInt64(codec, ServerNowMs, 0L, long.MaxValue)));
             return codec.Object(fields);
@@ -1620,7 +1634,7 @@ namespace OpenPlay.PackageRide
         {
             var reader = new PluginWire.ObjectReader(value);
             var f_CityId = PluginWire.ReadEnum<CityRosterCityId>(reader.Require("cityId"), CityRosterCityIdWire.TryParse);
-            var f_Drivers = PluginWire.ReadArray<CityRosterDriver>(reader.Require("drivers"), 0, 48, e31 => CityRosterDriver.FromJson(e31));
+            var f_Drivers = PluginWire.ReadArray<CityRosterDriver>(reader.Require("drivers"), 0, 48, e33 => CityRosterDriver.FromJson(e33));
             var f_Ready = PluginWire.ReadBool(reader.Require("ready"));
             var f_ServerNowMs = PluginWire.ReadInt64(reader.Require("serverNowMs"), 0L, long.MaxValue);
             reader.Finish();
@@ -1736,7 +1750,7 @@ namespace OpenPlay.PackageRide
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("cityId", PluginWire.WriteEnum<CityStandingsCityId>(codec, CityId, CityStandingsCityIdWire.ToWire)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("day", PluginWire.WriteInt64(codec, Day, 0L, long.MaxValue)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("entries", PluginWire.WriteArray<StandingEntry>(codec, Entries, 0, 48, e32 => PluginWire.WriteModel(codec, e32))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("entries", PluginWire.WriteArray<StandingEntry>(codec, Entries, 0, 48, e34 => PluginWire.WriteModel(codec, e34))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("population", PluginWire.WriteInt32(codec, Population, 0L, 10000L)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("truncated", PluginWire.WriteBool(codec, Truncated)));
             return codec.Object(fields);
@@ -1751,7 +1765,7 @@ namespace OpenPlay.PackageRide
             var reader = new PluginWire.ObjectReader(value);
             var f_CityId = PluginWire.ReadEnum<CityStandingsCityId>(reader.Require("cityId"), CityStandingsCityIdWire.TryParse);
             var f_Day = PluginWire.ReadInt64(reader.Require("day"), 0L, long.MaxValue);
-            var f_Entries = PluginWire.ReadArray<StandingEntry>(reader.Require("entries"), 0, 48, e33 => StandingEntry.FromJson(e33));
+            var f_Entries = PluginWire.ReadArray<StandingEntry>(reader.Require("entries"), 0, 48, e35 => StandingEntry.FromJson(e35));
             var f_Population = PluginWire.ReadInt32(reader.Require("population"), 0L, 10000L);
             var f_Truncated = PluginWire.ReadBool(reader.Require("truncated"));
             reader.Finish();
@@ -1943,9 +1957,9 @@ namespace OpenPlay.PackageRide
             if (codec == null) throw new global::System.ArgumentNullException(nameof(codec));
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("day", PluginWire.WriteInt64(codec, Day, 0L, long.MaxValue)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("entries", PluginWire.WriteArray<StandingEntry>(codec, Entries, 0, 50, e34 => PluginWire.WriteModel(codec, e34))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("entries", PluginWire.WriteArray<StandingEntry>(codec, Entries, 0, 50, e36 => PluginWire.WriteModel(codec, e36))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("freshnessMs", PluginWire.WriteInt64(codec, FreshnessMs, 0L, long.MaxValue)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("nextAfterPlayerId", PluginWire.WriteNullableValue<global::System.Guid>(codec, NextAfterPlayerId, e35 => PluginWire.WriteUuid(codec, e35))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("nextAfterPlayerId", PluginWire.WriteNullableValue<global::System.Guid>(codec, NextAfterPlayerId, e37 => PluginWire.WriteUuid(codec, e37))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("projectionRevision", PluginWire.WriteString(codec, ProjectionRevision, 1, 128, 0)));
             return codec.Object(fields);
         }
@@ -1958,9 +1972,9 @@ namespace OpenPlay.PackageRide
         {
             var reader = new PluginWire.ObjectReader(value);
             var f_Day = PluginWire.ReadInt64(reader.Require("day"), 0L, long.MaxValue);
-            var f_Entries = PluginWire.ReadArray<StandingEntry>(reader.Require("entries"), 0, 50, e36 => StandingEntry.FromJson(e36));
+            var f_Entries = PluginWire.ReadArray<StandingEntry>(reader.Require("entries"), 0, 50, e38 => StandingEntry.FromJson(e38));
             var f_FreshnessMs = PluginWire.ReadInt64(reader.Require("freshnessMs"), 0L, long.MaxValue);
-            var f_NextAfterPlayerId = PluginWire.ReadNullableValue<global::System.Guid>(reader.Require("nextAfterPlayerId"), e37 => PluginWire.ReadUuid(e37));
+            var f_NextAfterPlayerId = PluginWire.ReadNullableValue<global::System.Guid>(reader.Require("nextAfterPlayerId"), e39 => PluginWire.ReadUuid(e39));
             var f_ProjectionRevision = PluginWire.ReadString(reader.Require("projectionRevision"), 1, 128, 0);
             reader.Finish();
             return new DailyBoard
@@ -2004,7 +2018,7 @@ namespace OpenPlay.PackageRide
         {
             var reader = new PluginWire.ObjectReader(value);
             global::System.Guid? f_AfterPlayerId = default;
-            if (reader.TryTake("afterPlayerId", out var e38)) f_AfterPlayerId = PluginWire.ReadNullableValue<global::System.Guid>(e38, e39 => PluginWire.ReadUuid(e39));
+            if (reader.TryTake("afterPlayerId", out var e40)) f_AfterPlayerId = PluginWire.ReadNullableValue<global::System.Guid>(e40, e41 => PluginWire.ReadUuid(e41));
             var f_Limit = PluginWire.ReadInt32(reader.Require("limit"), 1L, 50L);
             reader.Finish();
             return new DailyBoardQueryInput
@@ -2270,16 +2284,16 @@ namespace OpenPlay.PackageRide
             var reader = new PluginWire.ObjectReader(value);
             var f_CityId = PluginWire.ReadString(reader.Require("cityId"), 1, 128, 0);
             long? f_DropoffXMm = default;
-            if (reader.TryTake("dropoffXMm", out var e40)) f_DropoffXMm = PluginWire.ReadInt64(e40, -1000000000L, 1000000000L);
+            if (reader.TryTake("dropoffXMm", out var e42)) f_DropoffXMm = PluginWire.ReadInt64(e42, -1000000000L, 1000000000L);
             long? f_DropoffZMm = default;
-            if (reader.TryTake("dropoffZMm", out var e41)) f_DropoffZMm = PluginWire.ReadInt64(e41, -1000000000L, 1000000000L);
+            if (reader.TryTake("dropoffZMm", out var e43)) f_DropoffZMm = PluginWire.ReadInt64(e43, -1000000000L, 1000000000L);
             var f_ExpectedVersion = PluginWire.ReadInt64(reader.Require("expectedVersion"), 0L, long.MaxValue);
             var f_OriginXMm = PluginWire.ReadInt64(reader.Require("originXMm"), -1000000000L, 1000000000L);
             var f_OriginZMm = PluginWire.ReadInt64(reader.Require("originZMm"), -1000000000L, 1000000000L);
             long? f_PickupXMm = default;
-            if (reader.TryTake("pickupXMm", out var e42)) f_PickupXMm = PluginWire.ReadInt64(e42, -1000000000L, 1000000000L);
+            if (reader.TryTake("pickupXMm", out var e44)) f_PickupXMm = PluginWire.ReadInt64(e44, -1000000000L, 1000000000L);
             long? f_PickupZMm = default;
-            if (reader.TryTake("pickupZMm", out var e43)) f_PickupZMm = PluginWire.ReadInt64(e43, -1000000000L, 1000000000L);
+            if (reader.TryTake("pickupZMm", out var e45)) f_PickupZMm = PluginWire.ReadInt64(e45, -1000000000L, 1000000000L);
             var f_VehicleId = PluginWire.ReadString(reader.Require("vehicleId"), 1, 128, 0);
             reader.Finish();
             return new DeliveryOfferInput
@@ -2622,9 +2636,9 @@ namespace OpenPlay.PackageRide
         {
             if (codec == null) throw new global::System.ArgumentNullException(nameof(codec));
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("nextOfferReadyMs", PluginWire.WriteNullableValue<long>(codec, NextOfferReadyMs, e44 => PluginWire.WriteInt64(codec, e44, long.MinValue, long.MaxValue))));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("penaltyPoints", PluginWire.WriteNullableValue<long>(codec, PenaltyPoints, e45 => PluginWire.WriteInt64(codec, e45, long.MinValue, long.MaxValue))));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("settlement", PluginWire.WriteNullableRef<DeliverySettlement>(codec, Settlement, e46 => PluginWire.WriteModel(codec, e46))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("nextOfferReadyMs", PluginWire.WriteNullableValue<long>(codec, NextOfferReadyMs, e46 => PluginWire.WriteInt64(codec, e46, long.MinValue, long.MaxValue))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("penaltyPoints", PluginWire.WriteNullableValue<long>(codec, PenaltyPoints, e47 => PluginWire.WriteInt64(codec, e47, long.MinValue, long.MaxValue))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("settlement", PluginWire.WriteNullableRef<DeliverySettlement>(codec, Settlement, e48 => PluginWire.WriteModel(codec, e48))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("status", PluginWire.WriteEnum<DeliveryTripStatus>(codec, Status, DeliveryTripStatusWire.ToWire)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("trip", PluginWire.WriteModel(codec, Trip)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("version", PluginWire.WriteInt64(codec, Version, 0L, long.MaxValue)));
@@ -2638,9 +2652,9 @@ namespace OpenPlay.PackageRide
         public static DeliveryTripMutationOutput FromJson(OpJson.JsonValue value)
         {
             var reader = new PluginWire.ObjectReader(value);
-            var f_NextOfferReadyMs = PluginWire.ReadNullableValue<long>(reader.Require("nextOfferReadyMs"), e47 => PluginWire.ReadInt64(e47, long.MinValue, long.MaxValue));
-            var f_PenaltyPoints = PluginWire.ReadNullableValue<long>(reader.Require("penaltyPoints"), e48 => PluginWire.ReadInt64(e48, long.MinValue, long.MaxValue));
-            var f_Settlement = PluginWire.ReadNullableRef<DeliverySettlement>(reader.Require("settlement"), e49 => DeliverySettlement.FromJson(e49));
+            var f_NextOfferReadyMs = PluginWire.ReadNullableValue<long>(reader.Require("nextOfferReadyMs"), e49 => PluginWire.ReadInt64(e49, long.MinValue, long.MaxValue));
+            var f_PenaltyPoints = PluginWire.ReadNullableValue<long>(reader.Require("penaltyPoints"), e50 => PluginWire.ReadInt64(e50, long.MinValue, long.MaxValue));
+            var f_Settlement = PluginWire.ReadNullableRef<DeliverySettlement>(reader.Require("settlement"), e51 => DeliverySettlement.FromJson(e51));
             var f_Status = PluginWire.ReadEnum<DeliveryTripStatus>(reader.Require("status"), DeliveryTripStatusWire.TryParse);
             var f_Trip = DeliveryTripView.FromJson(reader.Require("trip"));
             var f_Version = PluginWire.ReadInt64(reader.Require("version"), 0L, long.MaxValue);
@@ -2703,7 +2717,7 @@ namespace OpenPlay.PackageRide
         {
             if (codec == null) throw new global::System.ArgumentNullException(nameof(codec));
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("active", PluginWire.WriteNullableRef<DeliveryTripView>(codec, Active, e50 => PluginWire.WriteModel(codec, e50))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("active", PluginWire.WriteNullableRef<DeliveryTripView>(codec, Active, e52 => PluginWire.WriteModel(codec, e52))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("serverNowMs", PluginWire.WriteInt64(codec, ServerNowMs, 0L, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("version", PluginWire.WriteInt64(codec, Version, 0L, long.MaxValue)));
             return codec.Object(fields);
@@ -2716,7 +2730,7 @@ namespace OpenPlay.PackageRide
         public static DeliveryTripQueryOutput FromJson(OpJson.JsonValue value)
         {
             var reader = new PluginWire.ObjectReader(value);
-            var f_Active = PluginWire.ReadNullableRef<DeliveryTripView>(reader.Require("active"), e51 => DeliveryTripView.FromJson(e51));
+            var f_Active = PluginWire.ReadNullableRef<DeliveryTripView>(reader.Require("active"), e53 => DeliveryTripView.FromJson(e53));
             var f_ServerNowMs = PluginWire.ReadInt64(reader.Require("serverNowMs"), 0L, long.MaxValue);
             var f_Version = PluginWire.ReadInt64(reader.Require("version"), 0L, long.MaxValue);
             reader.Finish();
@@ -2806,25 +2820,25 @@ namespace OpenPlay.PackageRide
         {
             if (codec == null) throw new global::System.ArgumentNullException(nameof(codec));
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("acceptedAtMs", PluginWire.WriteNullableValue<long>(codec, AcceptedAtMs, e52 => PluginWire.WriteInt64(codec, e52, long.MinValue, long.MaxValue))));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("cargoIntegrityBp", PluginWire.WriteNullableValue<long>(codec, CargoIntegrityBp, e53 => PluginWire.WriteInt64(codec, e53, long.MinValue, long.MaxValue))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("acceptedAtMs", PluginWire.WriteNullableValue<long>(codec, AcceptedAtMs, e54 => PluginWire.WriteInt64(codec, e54, long.MinValue, long.MaxValue))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("cargoIntegrityBp", PluginWire.WriteNullableValue<long>(codec, CargoIntegrityBp, e55 => PluginWire.WriteInt64(codec, e55, long.MinValue, long.MaxValue))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("cityId", PluginWire.WriteString(codec, CityId, 1, 128, 0)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("completionReadyAtMs", PluginWire.WriteNullableValue<long>(codec, CompletionReadyAtMs, e54 => PluginWire.WriteInt64(codec, e54, long.MinValue, long.MaxValue))));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("deadlineAtMs", PluginWire.WriteNullableValue<long>(codec, DeadlineAtMs, e55 => PluginWire.WriteInt64(codec, e55, long.MinValue, long.MaxValue))));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("durationMs", PluginWire.WriteNullableValue<long>(codec, DurationMs, e56 => PluginWire.WriteInt64(codec, e56, long.MinValue, long.MaxValue))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("completionReadyAtMs", PluginWire.WriteNullableValue<long>(codec, CompletionReadyAtMs, e56 => PluginWire.WriteInt64(codec, e56, long.MinValue, long.MaxValue))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("deadlineAtMs", PluginWire.WriteNullableValue<long>(codec, DeadlineAtMs, e57 => PluginWire.WriteInt64(codec, e57, long.MinValue, long.MaxValue))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("durationMs", PluginWire.WriteNullableValue<long>(codec, DurationMs, e58 => PluginWire.WriteInt64(codec, e58, long.MinValue, long.MaxValue))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("expiresAtMs", PluginWire.WriteInt64(codec, ExpiresAtMs, 0L, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("item", PluginWire.WriteString(codec, Item, 1, 128, 0)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("kind", PluginWire.WriteEnum<DeliveryKind>(codec, Kind, DeliveryKindWire.ToWire)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("offerId", PluginWire.WriteString(codec, OfferId, 1, 128, 0)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("offeredAtMs", PluginWire.WriteInt64(codec, OfferedAtMs, 0L, long.MaxValue)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("penaltyPoints", PluginWire.WriteNullableValue<long>(codec, PenaltyPoints, e57 => PluginWire.WriteInt64(codec, e57, long.MinValue, long.MaxValue))));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("qualityBp", PluginWire.WriteNullableValue<long>(codec, QualityBp, e58 => PluginWire.WriteInt64(codec, e58, long.MinValue, long.MaxValue))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("penaltyPoints", PluginWire.WriteNullableValue<long>(codec, PenaltyPoints, e59 => PluginWire.WriteInt64(codec, e59, long.MinValue, long.MaxValue))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("qualityBp", PluginWire.WriteNullableValue<long>(codec, QualityBp, e60 => PluginWire.WriteInt64(codec, e60, long.MinValue, long.MaxValue))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("quoteCents", PluginWire.WriteInt64(codec, QuoteCents, 0L, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("route", PluginWire.WriteModel(codec, Route)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("startedAtMs", PluginWire.WriteNullableValue<long>(codec, StartedAtMs, e59 => PluginWire.WriteInt64(codec, e59, long.MinValue, long.MaxValue))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("startedAtMs", PluginWire.WriteNullableValue<long>(codec, StartedAtMs, e61 => PluginWire.WriteInt64(codec, e61, long.MinValue, long.MaxValue))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("status", PluginWire.WriteEnum<DeliveryTripStatus>(codec, Status, DeliveryTripStatusWire.ToWire)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("surgeBp", PluginWire.WriteNullableValue<long>(codec, SurgeBp, e60 => PluginWire.WriteInt64(codec, e60, long.MinValue, long.MaxValue))));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("timeEvent", PluginWire.WriteNullableValue<DeliveryTimeEvent>(codec, TimeEvent, e61 => PluginWire.WriteEnum<DeliveryTimeEvent>(codec, e61, DeliveryTimeEventWire.ToWire))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("surgeBp", PluginWire.WriteNullableValue<long>(codec, SurgeBp, e62 => PluginWire.WriteInt64(codec, e62, long.MinValue, long.MaxValue))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("timeEvent", PluginWire.WriteNullableValue<DeliveryTimeEvent>(codec, TimeEvent, e63 => PluginWire.WriteEnum<DeliveryTimeEvent>(codec, e63, DeliveryTimeEventWire.ToWire))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("tripId", PluginWire.WriteString(codec, TripId, 1, 128, 0)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("vehicleId", PluginWire.WriteString(codec, VehicleId, 1, 128, 0)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("venue", PluginWire.WriteString(codec, Venue, 1, 128, 0)));
@@ -2838,25 +2852,25 @@ namespace OpenPlay.PackageRide
         public static DeliveryTripView FromJson(OpJson.JsonValue value)
         {
             var reader = new PluginWire.ObjectReader(value);
-            var f_AcceptedAtMs = PluginWire.ReadNullableValue<long>(reader.Require("acceptedAtMs"), e62 => PluginWire.ReadInt64(e62, long.MinValue, long.MaxValue));
-            var f_CargoIntegrityBp = PluginWire.ReadNullableValue<long>(reader.Require("cargoIntegrityBp"), e63 => PluginWire.ReadInt64(e63, long.MinValue, long.MaxValue));
+            var f_AcceptedAtMs = PluginWire.ReadNullableValue<long>(reader.Require("acceptedAtMs"), e64 => PluginWire.ReadInt64(e64, long.MinValue, long.MaxValue));
+            var f_CargoIntegrityBp = PluginWire.ReadNullableValue<long>(reader.Require("cargoIntegrityBp"), e65 => PluginWire.ReadInt64(e65, long.MinValue, long.MaxValue));
             var f_CityId = PluginWire.ReadString(reader.Require("cityId"), 1, 128, 0);
-            var f_CompletionReadyAtMs = PluginWire.ReadNullableValue<long>(reader.Require("completionReadyAtMs"), e64 => PluginWire.ReadInt64(e64, long.MinValue, long.MaxValue));
-            var f_DeadlineAtMs = PluginWire.ReadNullableValue<long>(reader.Require("deadlineAtMs"), e65 => PluginWire.ReadInt64(e65, long.MinValue, long.MaxValue));
-            var f_DurationMs = PluginWire.ReadNullableValue<long>(reader.Require("durationMs"), e66 => PluginWire.ReadInt64(e66, long.MinValue, long.MaxValue));
+            var f_CompletionReadyAtMs = PluginWire.ReadNullableValue<long>(reader.Require("completionReadyAtMs"), e66 => PluginWire.ReadInt64(e66, long.MinValue, long.MaxValue));
+            var f_DeadlineAtMs = PluginWire.ReadNullableValue<long>(reader.Require("deadlineAtMs"), e67 => PluginWire.ReadInt64(e67, long.MinValue, long.MaxValue));
+            var f_DurationMs = PluginWire.ReadNullableValue<long>(reader.Require("durationMs"), e68 => PluginWire.ReadInt64(e68, long.MinValue, long.MaxValue));
             var f_ExpiresAtMs = PluginWire.ReadInt64(reader.Require("expiresAtMs"), 0L, long.MaxValue);
             var f_Item = PluginWire.ReadString(reader.Require("item"), 1, 128, 0);
             var f_Kind = PluginWire.ReadEnum<DeliveryKind>(reader.Require("kind"), DeliveryKindWire.TryParse);
             var f_OfferId = PluginWire.ReadString(reader.Require("offerId"), 1, 128, 0);
             var f_OfferedAtMs = PluginWire.ReadInt64(reader.Require("offeredAtMs"), 0L, long.MaxValue);
-            var f_PenaltyPoints = PluginWire.ReadNullableValue<long>(reader.Require("penaltyPoints"), e67 => PluginWire.ReadInt64(e67, long.MinValue, long.MaxValue));
-            var f_QualityBp = PluginWire.ReadNullableValue<long>(reader.Require("qualityBp"), e68 => PluginWire.ReadInt64(e68, long.MinValue, long.MaxValue));
+            var f_PenaltyPoints = PluginWire.ReadNullableValue<long>(reader.Require("penaltyPoints"), e69 => PluginWire.ReadInt64(e69, long.MinValue, long.MaxValue));
+            var f_QualityBp = PluginWire.ReadNullableValue<long>(reader.Require("qualityBp"), e70 => PluginWire.ReadInt64(e70, long.MinValue, long.MaxValue));
             var f_QuoteCents = PluginWire.ReadInt64(reader.Require("quoteCents"), 0L, long.MaxValue);
             var f_Route = DeliveryRoute.FromJson(reader.Require("route"));
-            var f_StartedAtMs = PluginWire.ReadNullableValue<long>(reader.Require("startedAtMs"), e69 => PluginWire.ReadInt64(e69, long.MinValue, long.MaxValue));
+            var f_StartedAtMs = PluginWire.ReadNullableValue<long>(reader.Require("startedAtMs"), e71 => PluginWire.ReadInt64(e71, long.MinValue, long.MaxValue));
             var f_Status = PluginWire.ReadEnum<DeliveryTripStatus>(reader.Require("status"), DeliveryTripStatusWire.TryParse);
-            var f_SurgeBp = PluginWire.ReadNullableValue<long>(reader.Require("surgeBp"), e70 => PluginWire.ReadInt64(e70, long.MinValue, long.MaxValue));
-            var f_TimeEvent = PluginWire.ReadNullableValue<DeliveryTimeEvent>(reader.Require("timeEvent"), e71 => PluginWire.ReadEnum<DeliveryTimeEvent>(e71, DeliveryTimeEventWire.TryParse));
+            var f_SurgeBp = PluginWire.ReadNullableValue<long>(reader.Require("surgeBp"), e72 => PluginWire.ReadInt64(e72, long.MinValue, long.MaxValue));
+            var f_TimeEvent = PluginWire.ReadNullableValue<DeliveryTimeEvent>(reader.Require("timeEvent"), e73 => PluginWire.ReadEnum<DeliveryTimeEvent>(e73, DeliveryTimeEventWire.TryParse));
             var f_TripId = PluginWire.ReadString(reader.Require("tripId"), 1, 128, 0);
             var f_VehicleId = PluginWire.ReadString(reader.Require("vehicleId"), 1, 128, 0);
             var f_Venue = PluginWire.ReadString(reader.Require("venue"), 1, 128, 0);
@@ -2987,16 +3001,16 @@ namespace OpenPlay.PackageRide
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("assetId", PluginWire.WriteString(codec, AssetId, 0, 128, 0)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("cityId", PluginWire.WriteString(codec, CityId, 0, 32, 0)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("contractId", PluginWire.WriteNullableRef<string>(codec, ContractId, e72 => PluginWire.WriteString(codec, e72, 0, 32, 0))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("contractId", PluginWire.WriteNullableRef<string>(codec, ContractId, e74 => PluginWire.WriteString(codec, e74, 0, 32, 0))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("fuel", PluginWire.WriteInt64(codec, Fuel, 0L, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("level", PluginWire.WriteInt64(codec, Level, 0L, long.MaxValue)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("nextUpgradePriceMinor", PluginWire.WriteNullableValue<long>(codec, NextUpgradePriceMinor, e73 => PluginWire.WriteInt64(codec, e73, 0L, long.MaxValue))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("nextUpgradePriceMinor", PluginWire.WriteNullableValue<long>(codec, NextUpgradePriceMinor, e75 => PluginWire.WriteInt64(codec, e75, 0L, long.MaxValue))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("nickname", PluginWire.WriteString(codec, Nickname, 1, 32, 0)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("operatingCostMinor", PluginWire.WriteInt64(codec, OperatingCostMinor, 0L, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("payoutMinor", PluginWire.WriteInt64(codec, PayoutMinor, 0L, long.MaxValue)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("readyAtMs", PluginWire.WriteNullableValue<long>(codec, ReadyAtMs, e74 => PluginWire.WriteInt64(codec, e74, 0L, long.MaxValue))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("readyAtMs", PluginWire.WriteNullableValue<long>(codec, ReadyAtMs, e76 => PluginWire.WriteInt64(codec, e76, 0L, long.MaxValue))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("resaleValueMinor", PluginWire.WriteInt64(codec, ResaleValueMinor, 0L, long.MaxValue)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("startedAtMs", PluginWire.WriteNullableValue<long>(codec, StartedAtMs, e75 => PluginWire.WriteInt64(codec, e75, 0L, long.MaxValue))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("startedAtMs", PluginWire.WriteNullableValue<long>(codec, StartedAtMs, e77 => PluginWire.WriteInt64(codec, e77, 0L, long.MaxValue))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("status", PluginWire.WriteEnum<FleetGarageAssetStatus>(codec, Status, FleetGarageAssetStatusWire.ToWire)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("totalEarnedMinor", PluginWire.WriteInt64(codec, TotalEarnedMinor, 0L, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("vehicleId", PluginWire.WriteString(codec, VehicleId, 0, 32, 0)));
@@ -3012,16 +3026,16 @@ namespace OpenPlay.PackageRide
             var reader = new PluginWire.ObjectReader(value);
             var f_AssetId = PluginWire.ReadString(reader.Require("assetId"), 0, 128, 0);
             var f_CityId = PluginWire.ReadString(reader.Require("cityId"), 0, 32, 0);
-            var f_ContractId = PluginWire.ReadNullableRef<string>(reader.Require("contractId"), e76 => PluginWire.ReadString(e76, 0, 32, 0));
+            var f_ContractId = PluginWire.ReadNullableRef<string>(reader.Require("contractId"), e78 => PluginWire.ReadString(e78, 0, 32, 0));
             var f_Fuel = PluginWire.ReadInt64(reader.Require("fuel"), 0L, long.MaxValue);
             var f_Level = PluginWire.ReadInt64(reader.Require("level"), 0L, long.MaxValue);
-            var f_NextUpgradePriceMinor = PluginWire.ReadNullableValue<long>(reader.Require("nextUpgradePriceMinor"), e77 => PluginWire.ReadInt64(e77, 0L, long.MaxValue));
+            var f_NextUpgradePriceMinor = PluginWire.ReadNullableValue<long>(reader.Require("nextUpgradePriceMinor"), e79 => PluginWire.ReadInt64(e79, 0L, long.MaxValue));
             var f_Nickname = PluginWire.ReadString(reader.Require("nickname"), 1, 32, 0);
             var f_OperatingCostMinor = PluginWire.ReadInt64(reader.Require("operatingCostMinor"), 0L, long.MaxValue);
             var f_PayoutMinor = PluginWire.ReadInt64(reader.Require("payoutMinor"), 0L, long.MaxValue);
-            var f_ReadyAtMs = PluginWire.ReadNullableValue<long>(reader.Require("readyAtMs"), e78 => PluginWire.ReadInt64(e78, 0L, long.MaxValue));
+            var f_ReadyAtMs = PluginWire.ReadNullableValue<long>(reader.Require("readyAtMs"), e80 => PluginWire.ReadInt64(e80, 0L, long.MaxValue));
             var f_ResaleValueMinor = PluginWire.ReadInt64(reader.Require("resaleValueMinor"), 0L, long.MaxValue);
-            var f_StartedAtMs = PluginWire.ReadNullableValue<long>(reader.Require("startedAtMs"), e79 => PluginWire.ReadInt64(e79, 0L, long.MaxValue));
+            var f_StartedAtMs = PluginWire.ReadNullableValue<long>(reader.Require("startedAtMs"), e81 => PluginWire.ReadInt64(e81, 0L, long.MaxValue));
             var f_Status = PluginWire.ReadEnum<FleetGarageAssetStatus>(reader.Require("status"), FleetGarageAssetStatusWire.TryParse);
             var f_TotalEarnedMinor = PluginWire.ReadInt64(reader.Require("totalEarnedMinor"), 0L, long.MaxValue);
             var f_VehicleId = PluginWire.ReadString(reader.Require("vehicleId"), 0, 32, 0);
@@ -3166,24 +3180,24 @@ namespace OpenPlay.PackageRide
             var reader = new PluginWire.ObjectReader(value);
             var f_Action = PluginWire.ReadEnum<FleetGarageAction>(reader.Require("action"), FleetGarageActionWire.TryParse);
             string f_AssetId = default;
-            if (reader.TryTake("assetId", out var e80)) f_AssetId = PluginWire.ReadNullableRef<string>(e80, e81 => PluginWire.ReadString(e81, 0, 128, 0));
+            if (reader.TryTake("assetId", out var e82)) f_AssetId = PluginWire.ReadNullableRef<string>(e82, e83 => PluginWire.ReadString(e83, 0, 128, 0));
             string f_CityId = default;
-            if (reader.TryTake("cityId", out var e82)) f_CityId = PluginWire.ReadNullableRef<string>(e82, e83 => PluginWire.ReadString(e83, 0, 32, 0));
+            if (reader.TryTake("cityId", out var e84)) f_CityId = PluginWire.ReadNullableRef<string>(e84, e85 => PluginWire.ReadString(e85, 0, 32, 0));
             string f_ContractId = default;
-            if (reader.TryTake("contractId", out var e84)) f_ContractId = PluginWire.ReadNullableRef<string>(e84, e85 => PluginWire.ReadString(e85, 0, 32, 0));
+            if (reader.TryTake("contractId", out var e86)) f_ContractId = PluginWire.ReadNullableRef<string>(e86, e87 => PluginWire.ReadString(e87, 0, 32, 0));
             var f_ExpectedVersion = PluginWire.ReadInt64(reader.Require("expectedVersion"), 0L, long.MaxValue);
             FleetGarageHorn? f_Horn = default;
-            if (reader.TryTake("horn", out var e86)) f_Horn = PluginWire.ReadNullableValue<FleetGarageHorn>(e86, e87 => PluginWire.ReadEnum<FleetGarageHorn>(e87, FleetGarageHornWire.TryParse));
+            if (reader.TryTake("horn", out var e88)) f_Horn = PluginWire.ReadNullableValue<FleetGarageHorn>(e88, e89 => PluginWire.ReadEnum<FleetGarageHorn>(e89, FleetGarageHornWire.TryParse));
             string f_Nickname = default;
-            if (reader.TryTake("nickname", out var e88)) f_Nickname = PluginWire.ReadNullableRef<string>(e88, e89 => PluginWire.ReadString(e89, 1, 32, 0));
+            if (reader.TryTake("nickname", out var e90)) f_Nickname = PluginWire.ReadNullableRef<string>(e90, e91 => PluginWire.ReadString(e91, 1, 32, 0));
             FleetGaragePaint? f_Paint = default;
-            if (reader.TryTake("paint", out var e90)) f_Paint = PluginWire.ReadNullableValue<FleetGaragePaint>(e90, e91 => PluginWire.ReadEnum<FleetGaragePaint>(e91, FleetGaragePaintWire.TryParse));
+            if (reader.TryTake("paint", out var e92)) f_Paint = PluginWire.ReadNullableValue<FleetGaragePaint>(e92, e93 => PluginWire.ReadEnum<FleetGaragePaint>(e93, FleetGaragePaintWire.TryParse));
             GarageService? f_Service = default;
-            if (reader.TryTake("service", out var e92)) f_Service = PluginWire.ReadNullableValue<GarageService>(e92, e93 => PluginWire.ReadEnum<GarageService>(e93, GarageServiceWire.TryParse));
+            if (reader.TryTake("service", out var e94)) f_Service = PluginWire.ReadNullableValue<GarageService>(e94, e95 => PluginWire.ReadEnum<GarageService>(e95, GarageServiceWire.TryParse));
             GarageUpgrade? f_UpgradeId = default;
-            if (reader.TryTake("upgradeId", out var e94)) f_UpgradeId = PluginWire.ReadNullableValue<GarageUpgrade>(e94, e95 => PluginWire.ReadEnum<GarageUpgrade>(e95, GarageUpgradeWire.TryParse));
+            if (reader.TryTake("upgradeId", out var e96)) f_UpgradeId = PluginWire.ReadNullableValue<GarageUpgrade>(e96, e97 => PluginWire.ReadEnum<GarageUpgrade>(e97, GarageUpgradeWire.TryParse));
             string f_VehicleId = default;
-            if (reader.TryTake("vehicleId", out var e96)) f_VehicleId = PluginWire.ReadNullableRef<string>(e96, e97 => PluginWire.ReadString(e97, 0, 32, 0));
+            if (reader.TryTake("vehicleId", out var e98)) f_VehicleId = PluginWire.ReadNullableRef<string>(e98, e99 => PluginWire.ReadString(e99, 0, 32, 0));
             reader.Finish();
             return new FleetGarageMutationInput
             {
@@ -3235,7 +3249,7 @@ namespace OpenPlay.PackageRide
             if (codec == null) throw new global::System.ArgumentNullException(nameof(codec));
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("action", PluginWire.WriteEnum<FleetGarageAction>(codec, Action, FleetGarageActionWire.ToWire)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("assetId", PluginWire.WriteNullableRef<string>(codec, AssetId, e98 => PluginWire.WriteString(codec, e98, 0, 128, 0))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("assetId", PluginWire.WriteNullableRef<string>(codec, AssetId, e100 => PluginWire.WriteString(codec, e100, 0, 128, 0))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("snapshot", PluginWire.WriteModel(codec, Snapshot)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("version", PluginWire.WriteInt64(codec, Version, 0L, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("walletBalanceMinor", PluginWire.WriteInt64(codec, WalletBalanceMinor, 0L, long.MaxValue)));
@@ -3252,7 +3266,7 @@ namespace OpenPlay.PackageRide
         {
             var reader = new PluginWire.ObjectReader(value);
             var f_Action = PluginWire.ReadEnum<FleetGarageAction>(reader.Require("action"), FleetGarageActionWire.TryParse);
-            var f_AssetId = PluginWire.ReadNullableRef<string>(reader.Require("assetId"), e99 => PluginWire.ReadString(e99, 0, 128, 0));
+            var f_AssetId = PluginWire.ReadNullableRef<string>(reader.Require("assetId"), e101 => PluginWire.ReadString(e101, 0, 128, 0));
             var f_Snapshot = FleetGarageSnapshot.FromJson(reader.Require("snapshot"));
             var f_Version = PluginWire.ReadInt64(reader.Require("version"), 0L, long.MaxValue);
             var f_WalletBalanceMinor = PluginWire.ReadInt64(reader.Require("walletBalanceMinor"), 0L, long.MaxValue);
@@ -3348,16 +3362,16 @@ namespace OpenPlay.PackageRide
         {
             if (codec == null) throw new global::System.ArgumentNullException(nameof(codec));
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("assets", PluginWire.WriteArray<FleetGarageAssetView>(codec, Assets, 0, int.MaxValue, e100 => PluginWire.WriteModel(codec, e100))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("assets", PluginWire.WriteArray<FleetGarageAssetView>(codec, Assets, 0, int.MaxValue, e102 => PluginWire.WriteModel(codec, e102))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("capacity", PluginWire.WriteInt64(codec, Capacity, 0L, long.MaxValue)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("contracts", PluginWire.WriteArray<FleetGarageContractView>(codec, Contracts, 0, int.MaxValue, e101 => PluginWire.WriteModel(codec, e101))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("contracts", PluginWire.WriteArray<FleetGarageContractView>(codec, Contracts, 0, int.MaxValue, e103 => PluginWire.WriteModel(codec, e103))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("horn", PluginWire.WriteEnum<FleetGarageHorn>(codec, Horn, FleetGarageHornWire.ToWire)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("ownedVehicleIds", PluginWire.WriteArray<string>(codec, OwnedVehicleIds, 0, int.MaxValue, e102 => PluginWire.WriteString(codec, e102, 0, 32, 0))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("ownedVehicleIds", PluginWire.WriteArray<string>(codec, OwnedVehicleIds, 0, int.MaxValue, e104 => PluginWire.WriteString(codec, e104, 0, 32, 0))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("paint", PluginWire.WriteEnum<FleetGaragePaint>(codec, Paint, FleetGaragePaintWire.ToWire)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("serverNowMs", PluginWire.WriteInt64(codec, ServerNowMs, 0L, long.MaxValue)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("tuning", PluginWire.WriteArray<GarageTuningView>(codec, Tuning, 0, int.MaxValue, e103 => PluginWire.WriteModel(codec, e103))));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("vehicleStatus", PluginWire.WriteArray<GarageVehicleStatusView>(codec, VehicleStatus, 0, int.MaxValue, e104 => PluginWire.WriteModel(codec, e104))));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("vehicles", PluginWire.WriteArray<FleetGarageVehicleView>(codec, Vehicles, 0, int.MaxValue, e105 => PluginWire.WriteModel(codec, e105))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("tuning", PluginWire.WriteArray<GarageTuningView>(codec, Tuning, 0, int.MaxValue, e105 => PluginWire.WriteModel(codec, e105))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("vehicleStatus", PluginWire.WriteArray<GarageVehicleStatusView>(codec, VehicleStatus, 0, int.MaxValue, e106 => PluginWire.WriteModel(codec, e106))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("vehicles", PluginWire.WriteArray<FleetGarageVehicleView>(codec, Vehicles, 0, int.MaxValue, e107 => PluginWire.WriteModel(codec, e107))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("version", PluginWire.WriteInt64(codec, Version, 0L, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("walletBalanceMinor", PluginWire.WriteInt64(codec, WalletBalanceMinor, 0L, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("walletVersion", PluginWire.WriteInt64(codec, WalletVersion, 0L, long.MaxValue)));
@@ -3371,16 +3385,16 @@ namespace OpenPlay.PackageRide
         public static FleetGarageSnapshot FromJson(OpJson.JsonValue value)
         {
             var reader = new PluginWire.ObjectReader(value);
-            var f_Assets = PluginWire.ReadArray<FleetGarageAssetView>(reader.Require("assets"), 0, int.MaxValue, e106 => FleetGarageAssetView.FromJson(e106));
+            var f_Assets = PluginWire.ReadArray<FleetGarageAssetView>(reader.Require("assets"), 0, int.MaxValue, e108 => FleetGarageAssetView.FromJson(e108));
             var f_Capacity = PluginWire.ReadInt64(reader.Require("capacity"), 0L, long.MaxValue);
-            var f_Contracts = PluginWire.ReadArray<FleetGarageContractView>(reader.Require("contracts"), 0, int.MaxValue, e107 => FleetGarageContractView.FromJson(e107));
+            var f_Contracts = PluginWire.ReadArray<FleetGarageContractView>(reader.Require("contracts"), 0, int.MaxValue, e109 => FleetGarageContractView.FromJson(e109));
             var f_Horn = PluginWire.ReadEnum<FleetGarageHorn>(reader.Require("horn"), FleetGarageHornWire.TryParse);
-            var f_OwnedVehicleIds = PluginWire.ReadArray<string>(reader.Require("ownedVehicleIds"), 0, int.MaxValue, e108 => PluginWire.ReadString(e108, 0, 32, 0));
+            var f_OwnedVehicleIds = PluginWire.ReadArray<string>(reader.Require("ownedVehicleIds"), 0, int.MaxValue, e110 => PluginWire.ReadString(e110, 0, 32, 0));
             var f_Paint = PluginWire.ReadEnum<FleetGaragePaint>(reader.Require("paint"), FleetGaragePaintWire.TryParse);
             var f_ServerNowMs = PluginWire.ReadInt64(reader.Require("serverNowMs"), 0L, long.MaxValue);
-            var f_Tuning = PluginWire.ReadArray<GarageTuningView>(reader.Require("tuning"), 0, int.MaxValue, e109 => GarageTuningView.FromJson(e109));
-            var f_VehicleStatus = PluginWire.ReadArray<GarageVehicleStatusView>(reader.Require("vehicleStatus"), 0, int.MaxValue, e110 => GarageVehicleStatusView.FromJson(e110));
-            var f_Vehicles = PluginWire.ReadArray<FleetGarageVehicleView>(reader.Require("vehicles"), 0, int.MaxValue, e111 => FleetGarageVehicleView.FromJson(e111));
+            var f_Tuning = PluginWire.ReadArray<GarageTuningView>(reader.Require("tuning"), 0, int.MaxValue, e111 => GarageTuningView.FromJson(e111));
+            var f_VehicleStatus = PluginWire.ReadArray<GarageVehicleStatusView>(reader.Require("vehicleStatus"), 0, int.MaxValue, e112 => GarageVehicleStatusView.FromJson(e112));
+            var f_Vehicles = PluginWire.ReadArray<FleetGarageVehicleView>(reader.Require("vehicles"), 0, int.MaxValue, e113 => FleetGarageVehicleView.FromJson(e113));
             var f_Version = PluginWire.ReadInt64(reader.Require("version"), 0L, long.MaxValue);
             var f_WalletBalanceMinor = PluginWire.ReadInt64(reader.Require("walletBalanceMinor"), 0L, long.MaxValue);
             var f_WalletVersion = PluginWire.ReadInt64(reader.Require("walletVersion"), 0L, long.MaxValue);
@@ -3433,7 +3447,7 @@ namespace OpenPlay.PackageRide
         {
             if (codec == null) throw new global::System.ArgumentNullException(nameof(codec));
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("contractIds", PluginWire.WriteArray<string>(codec, ContractIds, 0, int.MaxValue, e112 => PluginWire.WriteString(codec, e112, 0, 32, 0))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("contractIds", PluginWire.WriteArray<string>(codec, ContractIds, 0, int.MaxValue, e114 => PluginWire.WriteString(codec, e114, 0, 32, 0))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("contractPriceMinor", PluginWire.WriteInt64(codec, ContractPriceMinor, 0L, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("durationMultiplierBp", PluginWire.WriteInt32(codec, DurationMultiplierBp, 0L, 100000L)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("payoutMultiplierBp", PluginWire.WriteInt32(codec, PayoutMultiplierBp, 0L, 100000L)));
@@ -3449,7 +3463,7 @@ namespace OpenPlay.PackageRide
         public static FleetGarageVehicleView FromJson(OpJson.JsonValue value)
         {
             var reader = new PluginWire.ObjectReader(value);
-            var f_ContractIds = PluginWire.ReadArray<string>(reader.Require("contractIds"), 0, int.MaxValue, e113 => PluginWire.ReadString(e113, 0, 32, 0));
+            var f_ContractIds = PluginWire.ReadArray<string>(reader.Require("contractIds"), 0, int.MaxValue, e115 => PluginWire.ReadString(e115, 0, 32, 0));
             var f_ContractPriceMinor = PluginWire.ReadInt64(reader.Require("contractPriceMinor"), 0L, long.MaxValue);
             var f_DurationMultiplierBp = PluginWire.ReadInt32(reader.Require("durationMultiplierBp"), 0L, 100000L);
             var f_PayoutMultiplierBp = PluginWire.ReadInt32(reader.Require("payoutMultiplierBp"), 0L, 100000L);
@@ -3465,6 +3479,78 @@ namespace OpenPlay.PackageRide
                 PriceMinor = f_PriceMinor,
                 VehicleId = f_VehicleId,
             };
+        }
+    }
+
+    /// <summary>`GameRulesGet` şemasının tipli karşılığı (üretilmiş): tel biçimi plugin-v1-decimal-int64; bilinmeyen alan, eksik zorunlu alan ve aralık dışı değer <c>Contract</c> hatasıdır.</summary>
+    public sealed class GameRulesGet : IPackageRideModel
+    {
+        /// <summary>`helicopterStayMs` alanı.</summary>
+        public int HelicopterStayMs { get; set; }
+
+        /// <summary>`swatTriggerDamageBp` alanı.</summary>
+        public int SwatTriggerDamageBp { get; set; }
+
+        /// <summary>`version` alanı.</summary>
+        public long Version { get; set; }
+
+        /// <summary>Modeli tel JSON'una çevirir (anahtarlar sıralı; <c>int64</c> ondalık metin).</summary>
+        /// <param name="codec">JSON kodlayıcı.</param>
+        /// <returns>JSON nesnesi.</returns>
+        /// <exception cref="OpCore.OpenPlayException">Zorunlu alan boş ya da değer aralık dışı (<c>Contract</c>).</exception>
+        public OpJson.JsonValue ToJson(OpJson.IJsonCodec codec)
+        {
+            if (codec == null) throw new global::System.ArgumentNullException(nameof(codec));
+            var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("helicopterStayMs", PluginWire.WriteInt32(codec, HelicopterStayMs, 15000L, 90000L)));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("swatTriggerDamageBp", PluginWire.WriteInt32(codec, SwatTriggerDamageBp, 3000L, 8000L)));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("version", PluginWire.WriteInt64(codec, Version, 0L, long.MaxValue)));
+            return codec.Object(fields);
+        }
+
+        /// <summary>Tel JSON'unu modele çözer; bilinmeyen/eksik alan ve aralık dışı değer reddedilir.</summary>
+        /// <param name="value">JSON nesnesi.</param>
+        /// <returns>Çözülen model.</returns>
+        /// <exception cref="OpCore.OpenPlayException"><c>Contract</c>: sözleşmeye uymayan JSON.</exception>
+        public static GameRulesGet FromJson(OpJson.JsonValue value)
+        {
+            var reader = new PluginWire.ObjectReader(value);
+            var f_HelicopterStayMs = PluginWire.ReadInt32(reader.Require("helicopterStayMs"), 15000L, 90000L);
+            var f_SwatTriggerDamageBp = PluginWire.ReadInt32(reader.Require("swatTriggerDamageBp"), 3000L, 8000L);
+            var f_Version = PluginWire.ReadInt64(reader.Require("version"), 0L, long.MaxValue);
+            reader.Finish();
+            return new GameRulesGet
+            {
+                HelicopterStayMs = f_HelicopterStayMs,
+                SwatTriggerDamageBp = f_SwatTriggerDamageBp,
+                Version = f_Version,
+            };
+        }
+    }
+
+    /// <summary>`GameRulesGetInput` şemasının tipli karşılığı (üretilmiş): tel biçimi plugin-v1-decimal-int64; bilinmeyen alan, eksik zorunlu alan ve aralık dışı değer <c>Contract</c> hatasıdır.</summary>
+    public sealed class GameRulesGetInput : IPackageRideModel
+    {
+        /// <summary>Modeli tel JSON'una çevirir (anahtarlar sıralı; <c>int64</c> ondalık metin).</summary>
+        /// <param name="codec">JSON kodlayıcı.</param>
+        /// <returns>JSON nesnesi.</returns>
+        /// <exception cref="OpCore.OpenPlayException">Zorunlu alan boş ya da değer aralık dışı (<c>Contract</c>).</exception>
+        public OpJson.JsonValue ToJson(OpJson.IJsonCodec codec)
+        {
+            if (codec == null) throw new global::System.ArgumentNullException(nameof(codec));
+            var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
+            return codec.Object(fields);
+        }
+
+        /// <summary>Tel JSON'unu modele çözer; bilinmeyen/eksik alan ve aralık dışı değer reddedilir.</summary>
+        /// <param name="value">JSON nesnesi.</param>
+        /// <returns>Çözülen model.</returns>
+        /// <exception cref="OpCore.OpenPlayException"><c>Contract</c>: sözleşmeye uymayan JSON.</exception>
+        public static GameRulesGetInput FromJson(OpJson.JsonValue value)
+        {
+            var reader = new PluginWire.ObjectReader(value);
+            reader.Finish();
+            return new GameRulesGetInput();
         }
     }
 
@@ -3719,17 +3805,17 @@ namespace OpenPlay.PackageRide
             var reader = new PluginWire.ObjectReader(value);
             var f_AtMs = PluginWire.ReadInt64(reader.Require("atMs"), 0L, long.MaxValue);
             int? f_DeltaVMmPerSecond = default;
-            if (reader.TryTake("deltaVMmPerSecond", out var e114)) f_DeltaVMmPerSecond = PluginWire.ReadInt32(e114, 0L, 22000L);
+            if (reader.TryTake("deltaVMmPerSecond", out var e116)) f_DeltaVMmPerSecond = PluginWire.ReadInt32(e116, 0L, 22000L);
             var f_Kind = PluginWire.ReadEnum<ImpactKind>(reader.Require("kind"), ImpactKindWire.TryParse);
             int? f_NormalXMicro = default;
-            if (reader.TryTake("normalXMicro", out var e115)) f_NormalXMicro = PluginWire.ReadInt32(e115, -1000000L, 1000000L);
+            if (reader.TryTake("normalXMicro", out var e117)) f_NormalXMicro = PluginWire.ReadInt32(e117, -1000000L, 1000000L);
             int? f_NormalZMicro = default;
-            if (reader.TryTake("normalZMicro", out var e116)) f_NormalZMicro = PluginWire.ReadInt32(e116, -1000000L, 1000000L);
+            if (reader.TryTake("normalZMicro", out var e118)) f_NormalZMicro = PluginWire.ReadInt32(e118, -1000000L, 1000000L);
             global::System.Guid? f_PeerPlayerId = default;
-            if (reader.TryTake("peerPlayerId", out var e117)) f_PeerPlayerId = PluginWire.ReadUuid(e117);
+            if (reader.TryTake("peerPlayerId", out var e119)) f_PeerPlayerId = PluginWire.ReadUuid(e119);
             var f_PowerMmPerSecond = PluginWire.ReadInt64(reader.Require("powerMmPerSecond"), 1L, long.MaxValue);
             bool? f_Received = default;
-            if (reader.TryTake("received", out var e118)) f_Received = PluginWire.ReadBool(e118);
+            if (reader.TryTake("received", out var e120)) f_Received = PluginWire.ReadBool(e120);
             var f_Seq = PluginWire.ReadInt64(reader.Require("seq"), 1L, long.MaxValue);
             var f_XMm = PluginWire.ReadInt64(reader.Require("xMm"), -1000000000L, 1000000000L);
             var f_ZMm = PluginWire.ReadInt64(reader.Require("zMm"), -1000000000L, 1000000000L);
@@ -3785,7 +3871,7 @@ namespace OpenPlay.PackageRide
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("paidCents", PluginWire.WriteInt64(codec, PaidCents, 0L, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("protectedBalanceCents", PluginWire.WriteInt64(codec, ProtectedBalanceCents, 0L, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("settledAtMs", PluginWire.WriteInt64(codec, SettledAtMs, 0L, long.MaxValue)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("wanted", PluginWire.WriteNullableValue<long>(codec, Wanted, e119 => PluginWire.WriteInt64(codec, e119, 1L, 3L))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("wanted", PluginWire.WriteNullableValue<long>(codec, Wanted, e121 => PluginWire.WriteInt64(codec, e121, 1L, 3L))));
             return codec.Object(fields);
         }
 
@@ -3801,7 +3887,7 @@ namespace OpenPlay.PackageRide
             var f_PaidCents = PluginWire.ReadInt64(reader.Require("paidCents"), 0L, long.MaxValue);
             var f_ProtectedBalanceCents = PluginWire.ReadInt64(reader.Require("protectedBalanceCents"), 0L, long.MaxValue);
             var f_SettledAtMs = PluginWire.ReadInt64(reader.Require("settledAtMs"), 0L, long.MaxValue);
-            var f_Wanted = PluginWire.ReadNullableValue<long>(reader.Require("wanted"), e120 => PluginWire.ReadInt64(e120, 1L, 3L));
+            var f_Wanted = PluginWire.ReadNullableValue<long>(reader.Require("wanted"), e122 => PluginWire.ReadInt64(e122, 1L, 3L));
             reader.Finish();
             return new LastPoliceFine
             {
@@ -3838,9 +3924,9 @@ namespace OpenPlay.PackageRide
         {
             if (codec == null) throw new global::System.ArgumentNullException(nameof(codec));
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("entries", PluginWire.WriteArray<LeaderboardEntry>(codec, Entries, 0, 50, e121 => PluginWire.WriteModel(codec, e121))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("entries", PluginWire.WriteArray<LeaderboardEntry>(codec, Entries, 0, 50, e123 => PluginWire.WriteModel(codec, e123))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("freshnessMs", PluginWire.WriteInt64(codec, FreshnessMs, 0L, long.MaxValue)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("nextAfterPlayerId", PluginWire.WriteNullableValue<global::System.Guid>(codec, NextAfterPlayerId, e122 => PluginWire.WriteUuid(codec, e122))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("nextAfterPlayerId", PluginWire.WriteNullableValue<global::System.Guid>(codec, NextAfterPlayerId, e124 => PluginWire.WriteUuid(codec, e124))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("projectionRevision", PluginWire.WriteString(codec, ProjectionRevision, 1, 128, 0)));
             return codec.Object(fields);
         }
@@ -3852,9 +3938,9 @@ namespace OpenPlay.PackageRide
         public static Leaderboard FromJson(OpJson.JsonValue value)
         {
             var reader = new PluginWire.ObjectReader(value);
-            var f_Entries = PluginWire.ReadArray<LeaderboardEntry>(reader.Require("entries"), 0, 50, e123 => LeaderboardEntry.FromJson(e123));
+            var f_Entries = PluginWire.ReadArray<LeaderboardEntry>(reader.Require("entries"), 0, 50, e125 => LeaderboardEntry.FromJson(e125));
             var f_FreshnessMs = PluginWire.ReadInt64(reader.Require("freshnessMs"), 0L, long.MaxValue);
-            var f_NextAfterPlayerId = PluginWire.ReadNullableValue<global::System.Guid>(reader.Require("nextAfterPlayerId"), e124 => PluginWire.ReadUuid(e124));
+            var f_NextAfterPlayerId = PluginWire.ReadNullableValue<global::System.Guid>(reader.Require("nextAfterPlayerId"), e126 => PluginWire.ReadUuid(e126));
             var f_ProjectionRevision = PluginWire.ReadString(reader.Require("projectionRevision"), 1, 128, 0);
             reader.Finish();
             return new Leaderboard
@@ -3949,7 +4035,7 @@ namespace OpenPlay.PackageRide
         {
             var reader = new PluginWire.ObjectReader(value);
             global::System.Guid? f_AfterPlayerId = default;
-            if (reader.TryTake("afterPlayerId", out var e125)) f_AfterPlayerId = PluginWire.ReadNullableValue<global::System.Guid>(e125, e126 => PluginWire.ReadUuid(e126));
+            if (reader.TryTake("afterPlayerId", out var e127)) f_AfterPlayerId = PluginWire.ReadNullableValue<global::System.Guid>(e127, e128 => PluginWire.ReadUuid(e128));
             var f_Limit = PluginWire.ReadInt32(reader.Require("limit"), 1L, 50L);
             reader.Finish();
             return new LeaderboardQueryInput
@@ -4144,7 +4230,7 @@ namespace OpenPlay.PackageRide
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("claimed", PluginWire.WriteBool(codec, Claimed)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("completed", PluginWire.WriteBool(codec, Completed)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("day", PluginWire.WriteNullableValue<long>(codec, Day, e127 => PluginWire.WriteInt64(codec, e127, 0L, long.MaxValue))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("day", PluginWire.WriteNullableValue<long>(codec, Day, e129 => PluginWire.WriteInt64(codec, e129, 0L, long.MaxValue))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("missionId", PluginWire.WriteEnum<MissionId>(codec, MissionId, MissionIdWire.ToWire)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("progress", PluginWire.WriteInt64(codec, Progress, 0L, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("rewardMinor", PluginWire.WriteInt64(codec, RewardMinor, 0L, long.MaxValue)));
@@ -4161,7 +4247,7 @@ namespace OpenPlay.PackageRide
             var reader = new PluginWire.ObjectReader(value);
             var f_Claimed = PluginWire.ReadBool(reader.Require("claimed"));
             var f_Completed = PluginWire.ReadBool(reader.Require("completed"));
-            var f_Day = PluginWire.ReadNullableValue<long>(reader.Require("day"), e128 => PluginWire.ReadInt64(e128, 0L, long.MaxValue));
+            var f_Day = PluginWire.ReadNullableValue<long>(reader.Require("day"), e130 => PluginWire.ReadInt64(e130, 0L, long.MaxValue));
             var f_MissionId = PluginWire.ReadEnum<MissionId>(reader.Require("missionId"), MissionIdWire.TryParse);
             var f_Progress = PluginWire.ReadInt64(reader.Require("progress"), 0L, long.MaxValue);
             var f_RewardMinor = PluginWire.ReadInt64(reader.Require("rewardMinor"), 0L, long.MaxValue);
@@ -4206,7 +4292,7 @@ namespace OpenPlay.PackageRide
         {
             if (codec == null) throw new global::System.ArgumentNullException(nameof(codec));
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("missions", PluginWire.WriteArray<Mission>(codec, Missions, 8, 8, e129 => PluginWire.WriteModel(codec, e129))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("missions", PluginWire.WriteArray<Mission>(codec, Missions, 8, 8, e131 => PluginWire.WriteModel(codec, e131))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("score", PluginWire.WriteInt64(codec, Score, 0L, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("seasonRevision", codec.String("package-ride.progression/v1")));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("serverNowMs", PluginWire.WriteInt64(codec, ServerNowMs, 0L, long.MaxValue)));
@@ -4222,7 +4308,7 @@ namespace OpenPlay.PackageRide
         public static MissionBoard FromJson(OpJson.JsonValue value)
         {
             var reader = new PluginWire.ObjectReader(value);
-            var f_Missions = PluginWire.ReadArray<Mission>(reader.Require("missions"), 8, 8, e130 => Mission.FromJson(e130));
+            var f_Missions = PluginWire.ReadArray<Mission>(reader.Require("missions"), 8, 8, e132 => Mission.FromJson(e132));
             var f_Score = PluginWire.ReadInt64(reader.Require("score"), 0L, long.MaxValue);
             reader.RequireTag("seasonRevision", "package-ride.progression/v1");
             var f_ServerNowMs = PluginWire.ReadInt64(reader.Require("serverNowMs"), 0L, long.MaxValue);
@@ -4300,7 +4386,7 @@ namespace OpenPlay.PackageRide
         {
             var reader = new PluginWire.ObjectReader(value);
             long? f_Day = default;
-            if (reader.TryTake("day", out var e131)) f_Day = PluginWire.ReadNullableValue<long>(e131, e132 => PluginWire.ReadInt64(e132, 0L, long.MaxValue));
+            if (reader.TryTake("day", out var e133)) f_Day = PluginWire.ReadNullableValue<long>(e133, e134 => PluginWire.ReadInt64(e134, 0L, long.MaxValue));
             var f_ExpectedVersion = PluginWire.ReadInt64(reader.Require("expectedVersion"), 0L, long.MaxValue);
             var f_MissionId = PluginWire.ReadEnum<MissionId>(reader.Require("missionId"), MissionIdWire.TryParse);
             reader.Finish();
@@ -4669,7 +4755,7 @@ namespace OpenPlay.PackageRide
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("fine", PluginWire.WriteModel(codec, Fine)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("fineEventId", PluginWire.WriteUuid(codec, FineEventId)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("ledgerCorrelationId", PluginWire.WriteNullableValue<global::System.Guid>(codec, LedgerCorrelationId, e133 => PluginWire.WriteUuid(codec, e133))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("ledgerCorrelationId", PluginWire.WriteNullableValue<global::System.Guid>(codec, LedgerCorrelationId, e135 => PluginWire.WriteUuid(codec, e135))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("version", PluginWire.WriteInt64(codec, Version, 0L, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("walletBalanceMinor", PluginWire.WriteInt64(codec, WalletBalanceMinor, 0L, long.MaxValue)));
             return codec.Object(fields);
@@ -4684,7 +4770,7 @@ namespace OpenPlay.PackageRide
             var reader = new PluginWire.ObjectReader(value);
             var f_Fine = PoliceFine.FromJson(reader.Require("fine"));
             var f_FineEventId = PluginWire.ReadUuid(reader.Require("fineEventId"));
-            var f_LedgerCorrelationId = PluginWire.ReadNullableValue<global::System.Guid>(reader.Require("ledgerCorrelationId"), e134 => PluginWire.ReadUuid(e134));
+            var f_LedgerCorrelationId = PluginWire.ReadNullableValue<global::System.Guid>(reader.Require("ledgerCorrelationId"), e136 => PluginWire.ReadUuid(e136));
             var f_Version = PluginWire.ReadInt64(reader.Require("version"), 0L, long.MaxValue);
             var f_WalletBalanceMinor = PluginWire.ReadInt64(reader.Require("walletBalanceMinor"), 0L, long.MaxValue);
             reader.Finish();
@@ -4848,17 +4934,17 @@ namespace OpenPlay.PackageRide
             if (codec == null) throw new global::System.ArgumentNullException(nameof(codec));
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
             if (Escort != null) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("escort", PluginWire.WriteModel(codec, Escort)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("events", PluginWire.WriteArray<PoliceProjectionEvent>(codec, Events, 0, 8, e135 => PluginWire.WriteModel(codec, e135))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("events", PluginWire.WriteArray<PoliceProjectionEvent>(codec, Events, 0, 8, e137 => PluginWire.WriteModel(codec, e137))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("heatBp", PluginWire.WriteInt64(codec, HeatBp, 0L, 10000L)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("helicopterRemainingMs", PluginWire.WriteNullableValue<long>(codec, HelicopterRemainingMs, e136 => PluginWire.WriteInt64(codec, e136, 0L, 45000L))));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("policeSpeedMmPerSecond", PluginWire.WriteNullableValue<int>(codec, PoliceSpeedMmPerSecond, e137 => PluginWire.WriteInt32(codec, e137, 0L, 100000L))));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("policeXMm", PluginWire.WriteNullableValue<long>(codec, PoliceXMm, e138 => PluginWire.WriteInt64(codec, e138, -1000000000L, 1000000000L))));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("policeZMm", PluginWire.WriteNullableValue<long>(codec, PoliceZMm, e139 => PluginWire.WriteInt64(codec, e139, -1000000000L, 1000000000L))));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("pullOverOffer", PluginWire.WriteNullableRef<PullOverOffer>(codec, PullOverOffer, e140 => PluginWire.WriteModel(codec, e140))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("helicopterRemainingMs", PluginWire.WriteNullableValue<long>(codec, HelicopterRemainingMs, e138 => PluginWire.WriteInt64(codec, e138, 0L, 90000L))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("policeSpeedMmPerSecond", PluginWire.WriteNullableValue<int>(codec, PoliceSpeedMmPerSecond, e139 => PluginWire.WriteInt32(codec, e139, 0L, 100000L))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("policeXMm", PluginWire.WriteNullableValue<long>(codec, PoliceXMm, e140 => PluginWire.WriteInt64(codec, e140, -1000000000L, 1000000000L))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("policeZMm", PluginWire.WriteNullableValue<long>(codec, PoliceZMm, e141 => PluginWire.WriteInt64(codec, e141, -1000000000L, 1000000000L))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("pullOverOffer", PluginWire.WriteNullableRef<PullOverOffer>(codec, PullOverOffer, e142 => PluginWire.WriteModel(codec, e142))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("pursuitState", PluginWire.WriteEnum<PursuitState>(codec, PursuitState, PursuitStateWire.ToWire)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("shield", PluginWire.WriteNullableRef<PoliceShield>(codec, Shield, e141 => PluginWire.WriteModel(codec, e141))));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("unit", PluginWire.WriteNullableValue<PoliceUnit>(codec, Unit, e142 => PluginWire.WriteEnum<PoliceUnit>(codec, e142, PoliceUnitWire.ToWire))));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("unitStatus", PluginWire.WriteNullableRef<PoliceUnitStatus>(codec, UnitStatus, e143 => PluginWire.WriteModel(codec, e143))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("shield", PluginWire.WriteNullableRef<PoliceShield>(codec, Shield, e143 => PluginWire.WriteModel(codec, e143))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("unit", PluginWire.WriteNullableValue<PoliceUnit>(codec, Unit, e144 => PluginWire.WriteEnum<PoliceUnit>(codec, e144, PoliceUnitWire.ToWire))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("unitStatus", PluginWire.WriteNullableRef<PoliceUnitStatus>(codec, UnitStatus, e145 => PluginWire.WriteModel(codec, e145))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("wantedLevel", PluginWire.WriteEnum<WantedLevel>(codec, WantedLevel, WantedLevelWire.ToWire)));
             return codec.Object(fields);
         }
@@ -4871,18 +4957,18 @@ namespace OpenPlay.PackageRide
         {
             var reader = new PluginWire.ObjectReader(value);
             PoliceEscort f_Escort = default;
-            if (reader.TryTake("escort", out var e144)) f_Escort = PoliceEscort.FromJson(e144);
-            var f_Events = PluginWire.ReadArray<PoliceProjectionEvent>(reader.Require("events"), 0, 8, e145 => PoliceProjectionEvent.FromJson(e145));
+            if (reader.TryTake("escort", out var e146)) f_Escort = PoliceEscort.FromJson(e146);
+            var f_Events = PluginWire.ReadArray<PoliceProjectionEvent>(reader.Require("events"), 0, 8, e147 => PoliceProjectionEvent.FromJson(e147));
             var f_HeatBp = PluginWire.ReadInt64(reader.Require("heatBp"), 0L, 10000L);
-            var f_HelicopterRemainingMs = PluginWire.ReadNullableValue<long>(reader.Require("helicopterRemainingMs"), e146 => PluginWire.ReadInt64(e146, 0L, 45000L));
-            var f_PoliceSpeedMmPerSecond = PluginWire.ReadNullableValue<int>(reader.Require("policeSpeedMmPerSecond"), e147 => PluginWire.ReadInt32(e147, 0L, 100000L));
-            var f_PoliceXMm = PluginWire.ReadNullableValue<long>(reader.Require("policeXMm"), e148 => PluginWire.ReadInt64(e148, -1000000000L, 1000000000L));
-            var f_PoliceZMm = PluginWire.ReadNullableValue<long>(reader.Require("policeZMm"), e149 => PluginWire.ReadInt64(e149, -1000000000L, 1000000000L));
-            var f_PullOverOffer = PluginWire.ReadNullableRef<PullOverOffer>(reader.Require("pullOverOffer"), e150 => PullOverOffer.FromJson(e150));
+            var f_HelicopterRemainingMs = PluginWire.ReadNullableValue<long>(reader.Require("helicopterRemainingMs"), e148 => PluginWire.ReadInt64(e148, 0L, 90000L));
+            var f_PoliceSpeedMmPerSecond = PluginWire.ReadNullableValue<int>(reader.Require("policeSpeedMmPerSecond"), e149 => PluginWire.ReadInt32(e149, 0L, 100000L));
+            var f_PoliceXMm = PluginWire.ReadNullableValue<long>(reader.Require("policeXMm"), e150 => PluginWire.ReadInt64(e150, -1000000000L, 1000000000L));
+            var f_PoliceZMm = PluginWire.ReadNullableValue<long>(reader.Require("policeZMm"), e151 => PluginWire.ReadInt64(e151, -1000000000L, 1000000000L));
+            var f_PullOverOffer = PluginWire.ReadNullableRef<PullOverOffer>(reader.Require("pullOverOffer"), e152 => PullOverOffer.FromJson(e152));
             var f_PursuitState = PluginWire.ReadEnum<PursuitState>(reader.Require("pursuitState"), PursuitStateWire.TryParse);
-            var f_Shield = PluginWire.ReadNullableRef<PoliceShield>(reader.Require("shield"), e151 => PoliceShield.FromJson(e151));
-            var f_Unit = PluginWire.ReadNullableValue<PoliceUnit>(reader.Require("unit"), e152 => PluginWire.ReadEnum<PoliceUnit>(e152, PoliceUnitWire.TryParse));
-            var f_UnitStatus = PluginWire.ReadNullableRef<PoliceUnitStatus>(reader.Require("unitStatus"), e153 => PoliceUnitStatus.FromJson(e153));
+            var f_Shield = PluginWire.ReadNullableRef<PoliceShield>(reader.Require("shield"), e153 => PoliceShield.FromJson(e153));
+            var f_Unit = PluginWire.ReadNullableValue<PoliceUnit>(reader.Require("unit"), e154 => PluginWire.ReadEnum<PoliceUnit>(e154, PoliceUnitWire.TryParse));
+            var f_UnitStatus = PluginWire.ReadNullableRef<PoliceUnitStatus>(reader.Require("unitStatus"), e155 => PoliceUnitStatus.FromJson(e155));
             var f_WantedLevel = PluginWire.ReadEnum<WantedLevel>(reader.Require("wantedLevel"), WantedLevelWire.TryParse);
             reader.Finish();
             return new PoliceProjection
@@ -5623,7 +5709,7 @@ namespace OpenPlay.PackageRide
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("fine", PluginWire.WriteModel(codec, Fine)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("fineEventId", PluginWire.WriteUuid(codec, FineEventId)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("ledgerCorrelationId", PluginWire.WriteNullableValue<global::System.Guid>(codec, LedgerCorrelationId, e154 => PluginWire.WriteUuid(codec, e154))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("ledgerCorrelationId", PluginWire.WriteNullableValue<global::System.Guid>(codec, LedgerCorrelationId, e156 => PluginWire.WriteUuid(codec, e156))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("version", PluginWire.WriteInt64(codec, Version, 0L, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("walletBalanceMinor", PluginWire.WriteInt64(codec, WalletBalanceMinor, 0L, long.MaxValue)));
             return codec.Object(fields);
@@ -5638,7 +5724,7 @@ namespace OpenPlay.PackageRide
             var reader = new PluginWire.ObjectReader(value);
             var f_Fine = PullOverFine.FromJson(reader.Require("fine"));
             var f_FineEventId = PluginWire.ReadUuid(reader.Require("fineEventId"));
-            var f_LedgerCorrelationId = PluginWire.ReadNullableValue<global::System.Guid>(reader.Require("ledgerCorrelationId"), e155 => PluginWire.ReadUuid(e155));
+            var f_LedgerCorrelationId = PluginWire.ReadNullableValue<global::System.Guid>(reader.Require("ledgerCorrelationId"), e157 => PluginWire.ReadUuid(e157));
             var f_Version = PluginWire.ReadInt64(reader.Require("version"), 0L, long.MaxValue);
             var f_WalletBalanceMinor = PluginWire.ReadInt64(reader.Require("walletBalanceMinor"), 0L, long.MaxValue);
             reader.Finish();
@@ -5726,7 +5812,7 @@ namespace OpenPlay.PackageRide
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("hpMilli", PluginWire.WriteInt64(codec, HpMilli, 0L, 220000L)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("maxHpMilli", PluginWire.WriteInt64(codec, MaxHpMilli, 100000L, 220000L)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("phase", PluginWire.WriteEnum<PoliceUnitPhase>(codec, Phase, PoliceUnitPhaseWire.ToWire)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("phaseRemainingMs", PluginWire.WriteNullableValue<long>(codec, PhaseRemainingMs, e156 => PluginWire.WriteInt64(codec, e156, 0L, 4500L))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("phaseRemainingMs", PluginWire.WriteNullableValue<long>(codec, PhaseRemainingMs, e158 => PluginWire.WriteInt64(codec, e158, 0L, 4500L))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("yawMilliRad", PluginWire.WriteInt32(codec, YawMilliRad, 0L, 6283184L)));
             return codec.Object(fields);
         }
@@ -5742,7 +5828,7 @@ namespace OpenPlay.PackageRide
             var f_HpMilli = PluginWire.ReadInt64(reader.Require("hpMilli"), 0L, 220000L);
             var f_MaxHpMilli = PluginWire.ReadInt64(reader.Require("maxHpMilli"), 100000L, 220000L);
             var f_Phase = PluginWire.ReadEnum<PoliceUnitPhase>(reader.Require("phase"), PoliceUnitPhaseWire.TryParse);
-            var f_PhaseRemainingMs = PluginWire.ReadNullableValue<long>(reader.Require("phaseRemainingMs"), e157 => PluginWire.ReadInt64(e157, 0L, 4500L));
+            var f_PhaseRemainingMs = PluginWire.ReadNullableValue<long>(reader.Require("phaseRemainingMs"), e159 => PluginWire.ReadInt64(e159, 0L, 4500L));
             var f_YawMilliRad = PluginWire.ReadInt32(reader.Require("yawMilliRad"), 0L, 6283184L);
             reader.Finish();
             return new PoliceUnitStatus
@@ -5887,11 +5973,11 @@ namespace OpenPlay.PackageRide
         {
             var reader = new PluginWire.ObjectReader(value);
             Emote? f_Emote = default;
-            if (reader.TryTake("emote", out var e158)) f_Emote = PluginWire.ReadEnum<Emote>(e158, EmoteWire.TryParse);
+            if (reader.TryTake("emote", out var e160)) f_Emote = PluginWire.ReadEnum<Emote>(e160, EmoteWire.TryParse);
             bool? f_Horn = default;
-            if (reader.TryTake("horn", out var e159)) f_Horn = PluginWire.ReadBool(e159);
+            if (reader.TryTake("horn", out var e161)) f_Horn = PluginWire.ReadBool(e161);
             HeadlightMode? f_Lights = default;
-            if (reader.TryTake("lights", out var e160)) f_Lights = PluginWire.ReadEnum<HeadlightMode>(e160, HeadlightModeWire.TryParse);
+            if (reader.TryTake("lights", out var e162)) f_Lights = PluginWire.ReadEnum<HeadlightMode>(e162, HeadlightModeWire.TryParse);
             var f_Tick = PluginWire.ReadInt64(reader.Require("tick"), 0L, 9000000000L);
             reader.Finish();
             return new PresenceInput
@@ -5966,23 +6052,23 @@ namespace OpenPlay.PackageRide
         {
             var reader = new PluginWire.ObjectReader(value);
             PresencePoliceEscort f_Escort = default;
-            if (reader.TryTake("escort", out var e161)) f_Escort = PresencePoliceEscort.FromJson(e161);
+            if (reader.TryTake("escort", out var e163)) f_Escort = PresencePoliceEscort.FromJson(e163);
             int? f_HeadingMicroRad = default;
-            if (reader.TryTake("headingMicroRad", out var e162)) f_HeadingMicroRad = PluginWire.ReadInt32(e162, 0L, 6283185L);
+            if (reader.TryTake("headingMicroRad", out var e164)) f_HeadingMicroRad = PluginWire.ReadInt32(e164, 0L, 6283185L);
             var f_Helicopter = PluginWire.ReadBool(reader.Require("helicopter"));
             int? f_Hp = default;
-            if (reader.TryTake("hp", out var e163)) f_Hp = PluginWire.ReadInt32(e163, 0L, 220L);
+            if (reader.TryTake("hp", out var e165)) f_Hp = PluginWire.ReadInt32(e165, 0L, 220L);
             PoliceUnitPhase? f_Phase = default;
-            if (reader.TryTake("phase", out var e164)) f_Phase = PluginWire.ReadEnum<PoliceUnitPhase>(e164, PoliceUnitPhaseWire.TryParse);
+            if (reader.TryTake("phase", out var e166)) f_Phase = PluginWire.ReadEnum<PoliceUnitPhase>(e166, PoliceUnitPhaseWire.TryParse);
             int? f_SpeedMmPerSecond = default;
-            if (reader.TryTake("speedMmPerSecond", out var e165)) f_SpeedMmPerSecond = PluginWire.ReadInt32(e165, 0L, 100000L);
+            if (reader.TryTake("speedMmPerSecond", out var e167)) f_SpeedMmPerSecond = PluginWire.ReadInt32(e167, 0L, 100000L);
             PoliceUnit? f_Unit = default;
-            if (reader.TryTake("unit", out var e166)) f_Unit = PluginWire.ReadEnum<PoliceUnit>(e166, PoliceUnitWire.TryParse);
+            if (reader.TryTake("unit", out var e168)) f_Unit = PluginWire.ReadEnum<PoliceUnit>(e168, PoliceUnitWire.TryParse);
             var f_WantedLevel = PluginWire.ReadEnum<WantedLevel>(reader.Require("wantedLevel"), WantedLevelWire.TryParse);
             long? f_XMm = default;
-            if (reader.TryTake("xMm", out var e167)) f_XMm = PluginWire.ReadInt64(e167, -1000000000L, 1000000000L);
+            if (reader.TryTake("xMm", out var e169)) f_XMm = PluginWire.ReadInt64(e169, -1000000000L, 1000000000L);
             long? f_ZMm = default;
-            if (reader.TryTake("zMm", out var e168)) f_ZMm = PluginWire.ReadInt64(e168, -1000000000L, 1000000000L);
+            if (reader.TryTake("zMm", out var e170)) f_ZMm = PluginWire.ReadInt64(e170, -1000000000L, 1000000000L);
             reader.Finish();
             return new PresencePolice
             {
@@ -6047,7 +6133,7 @@ namespace OpenPlay.PackageRide
             var reader = new PluginWire.ObjectReader(value);
             var f_HeadingMicroRad = PluginWire.ReadInt32(reader.Require("headingMicroRad"), 0L, 6283185L);
             int? f_Hp = default;
-            if (reader.TryTake("hp", out var e169)) f_Hp = PluginWire.ReadInt32(e169, 0L, 220L);
+            if (reader.TryTake("hp", out var e171)) f_Hp = PluginWire.ReadInt32(e171, 0L, 220L);
             var f_Phase = PluginWire.ReadEnum<PoliceUnitPhase>(reader.Require("phase"), PoliceUnitPhaseWire.TryParse);
             var f_SpeedMmPerSecond = PluginWire.ReadInt32(reader.Require("speedMmPerSecond"), 0L, 100000L);
             var f_XMm = PluginWire.ReadInt64(reader.Require("xMm"), -1000000000L, 1000000000L);
@@ -6185,7 +6271,7 @@ namespace OpenPlay.PackageRide
         {
             if (codec == null) throw new global::System.ArgumentNullException(nameof(codec));
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
-            if (BrokenPropIds != null) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("brokenPropIds", PluginWire.WriteArray<int>(codec, BrokenPropIds, 0, 4, e170 => PluginWire.WriteInt32(codec, e170, 0L, 65535L))));
+            if (BrokenPropIds != null) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("brokenPropIds", PluginWire.WriteArray<int>(codec, BrokenPropIds, 0, 4, e172 => PluginWire.WriteInt32(codec, e172, 0L, 65535L))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("cityId", PluginWire.WriteEnum<PresenceStateCityId>(codec, CityId, PresenceStateCityIdWire.ToWire)));
             if (ConditionBp.HasValue) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("conditionBp", PluginWire.WriteInt64(codec, ConditionBp.Value, 0L, 10000L)));
             if (Controls.HasValue) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("controls", PluginWire.WriteInt32(codec, Controls.Value, 1L, 255L)));
@@ -6194,10 +6280,10 @@ namespace OpenPlay.PackageRide
             if (FuelEmpty.HasValue) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("fuelEmpty", PluginWire.WriteBool(codec, FuelEmpty.Value)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("headingMicroRad", PluginWire.WriteInt32(codec, HeadingMicroRad, 0L, 6283185L)));
             if (Horn != null) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("horn", PluginWire.WriteModel(codec, Horn)));
-            if (KnockedWalkers != null) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("knockedWalkers", PluginWire.WriteArray<KnockedWalker>(codec, KnockedWalkers, 0, 4, e171 => PluginWire.WriteModel(codec, e171))));
+            if (KnockedWalkers != null) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("knockedWalkers", PluginWire.WriteArray<KnockedWalker>(codec, KnockedWalkers, 0, 4, e173 => PluginWire.WriteModel(codec, e173))));
             if (LastImpact != null) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("lastImpact", PluginWire.WriteModel(codec, LastImpact)));
             if (LateralSpeedMmPerSecond.HasValue) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("lateralSpeedMmPerSecond", PluginWire.WriteInt32(codec, LateralSpeedMmPerSecond.Value, -90000L, 90000L)));
-            if (NpcOffsets != null) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("npcOffsets", PluginWire.WriteArray<NpcOffset>(codec, NpcOffsets, 0, 4, e172 => PluginWire.WriteModel(codec, e172))));
+            if (NpcOffsets != null) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("npcOffsets", PluginWire.WriteArray<NpcOffset>(codec, NpcOffsets, 0, 4, e174 => PluginWire.WriteModel(codec, e174))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("paint", PluginWire.WriteEnum<FleetGaragePaint>(codec, Paint, FleetGaragePaintWire.ToWire)));
             if (Paused.HasValue) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("paused", PluginWire.WriteBool(codec, Paused.Value)));
             if (Police != null) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("police", PluginWire.WriteModel(codec, Police)));
@@ -6219,39 +6305,39 @@ namespace OpenPlay.PackageRide
         {
             var reader = new PluginWire.ObjectReader(value);
             global::System.Collections.Generic.IReadOnlyList<int> f_BrokenPropIds = default;
-            if (reader.TryTake("brokenPropIds", out var e173)) f_BrokenPropIds = PluginWire.ReadArray<int>(e173, 0, 4, e174 => PluginWire.ReadInt32(e174, 0L, 65535L));
+            if (reader.TryTake("brokenPropIds", out var e175)) f_BrokenPropIds = PluginWire.ReadArray<int>(e175, 0, 4, e176 => PluginWire.ReadInt32(e176, 0L, 65535L));
             var f_CityId = PluginWire.ReadEnum<PresenceStateCityId>(reader.Require("cityId"), PresenceStateCityIdWire.TryParse);
             long? f_ConditionBp = default;
-            if (reader.TryTake("conditionBp", out var e175)) f_ConditionBp = PluginWire.ReadInt64(e175, 0L, 10000L);
+            if (reader.TryTake("conditionBp", out var e177)) f_ConditionBp = PluginWire.ReadInt64(e177, 0L, 10000L);
             int? f_Controls = default;
-            if (reader.TryTake("controls", out var e176)) f_Controls = PluginWire.ReadInt32(e176, 1L, 255L);
+            if (reader.TryTake("controls", out var e178)) f_Controls = PluginWire.ReadInt32(e178, 1L, 255L);
             var f_DisplayName = PluginWire.ReadString(reader.Require("displayName"), 1, 24, 0);
             PresenceEmote f_Emote = default;
-            if (reader.TryTake("emote", out var e177)) f_Emote = PresenceEmote.FromJson(e177);
+            if (reader.TryTake("emote", out var e179)) f_Emote = PresenceEmote.FromJson(e179);
             bool? f_FuelEmpty = default;
-            if (reader.TryTake("fuelEmpty", out var e178)) f_FuelEmpty = PluginWire.ReadBool(e178);
+            if (reader.TryTake("fuelEmpty", out var e180)) f_FuelEmpty = PluginWire.ReadBool(e180);
             var f_HeadingMicroRad = PluginWire.ReadInt32(reader.Require("headingMicroRad"), 0L, 6283185L);
             PresenceHorn f_Horn = default;
-            if (reader.TryTake("horn", out var e179)) f_Horn = PresenceHorn.FromJson(e179);
+            if (reader.TryTake("horn", out var e181)) f_Horn = PresenceHorn.FromJson(e181);
             global::System.Collections.Generic.IReadOnlyList<KnockedWalker> f_KnockedWalkers = default;
-            if (reader.TryTake("knockedWalkers", out var e180)) f_KnockedWalkers = PluginWire.ReadArray<KnockedWalker>(e180, 0, 4, e181 => KnockedWalker.FromJson(e181));
+            if (reader.TryTake("knockedWalkers", out var e182)) f_KnockedWalkers = PluginWire.ReadArray<KnockedWalker>(e182, 0, 4, e183 => KnockedWalker.FromJson(e183));
             LastImpact f_LastImpact = default;
-            if (reader.TryTake("lastImpact", out var e182)) f_LastImpact = LastImpact.FromJson(e182);
+            if (reader.TryTake("lastImpact", out var e184)) f_LastImpact = LastImpact.FromJson(e184);
             int? f_LateralSpeedMmPerSecond = default;
-            if (reader.TryTake("lateralSpeedMmPerSecond", out var e183)) f_LateralSpeedMmPerSecond = PluginWire.ReadInt32(e183, -90000L, 90000L);
+            if (reader.TryTake("lateralSpeedMmPerSecond", out var e185)) f_LateralSpeedMmPerSecond = PluginWire.ReadInt32(e185, -90000L, 90000L);
             global::System.Collections.Generic.IReadOnlyList<NpcOffset> f_NpcOffsets = default;
-            if (reader.TryTake("npcOffsets", out var e184)) f_NpcOffsets = PluginWire.ReadArray<NpcOffset>(e184, 0, 4, e185 => NpcOffset.FromJson(e185));
+            if (reader.TryTake("npcOffsets", out var e186)) f_NpcOffsets = PluginWire.ReadArray<NpcOffset>(e186, 0, 4, e187 => NpcOffset.FromJson(e187));
             var f_Paint = PluginWire.ReadEnum<FleetGaragePaint>(reader.Require("paint"), FleetGaragePaintWire.TryParse);
             bool? f_Paused = default;
-            if (reader.TryTake("paused", out var e186)) f_Paused = PluginWire.ReadBool(e186);
+            if (reader.TryTake("paused", out var e188)) f_Paused = PluginWire.ReadBool(e188);
             PresencePolice f_Police = default;
-            if (reader.TryTake("police", out var e187)) f_Police = PresencePolice.FromJson(e187);
+            if (reader.TryTake("police", out var e189)) f_Police = PresencePolice.FromJson(e189);
             PresencePoliceOutcome f_PoliceOutcome = default;
-            if (reader.TryTake("policeOutcome", out var e188)) f_PoliceOutcome = PresencePoliceOutcome.FromJson(e188);
+            if (reader.TryTake("policeOutcome", out var e190)) f_PoliceOutcome = PresencePoliceOutcome.FromJson(e190);
             var f_SourceTick = PluginWire.ReadInt64(reader.Require("sourceTick"), 0L, 9000000000L);
             var f_SpeedMmPerSecond = PluginWire.ReadInt32(reader.Require("speedMmPerSecond"), -90000L, 90000L);
             int? f_SpinMicroRadPerSecond = default;
-            if (reader.TryTake("spinMicroRadPerSecond", out var e189)) f_SpinMicroRadPerSecond = PluginWire.ReadInt32(e189, -4500000L, 4500000L);
+            if (reader.TryTake("spinMicroRadPerSecond", out var e191)) f_SpinMicroRadPerSecond = PluginWire.ReadInt32(e191, -4500000L, 4500000L);
             var f_VehicleId = PluginWire.ReadString(reader.Require("vehicleId"), 1, 64, 0);
             var f_XMm = PluginWire.ReadInt64(reader.Require("xMm"), -1000000000L, 1000000000L);
             var f_ZMm = PluginWire.ReadInt64(reader.Require("zMm"), -1000000000L, 1000000000L);
@@ -6338,14 +6424,14 @@ namespace OpenPlay.PackageRide
         {
             if (codec == null) throw new global::System.ArgumentNullException(nameof(codec));
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("bestRaceMs", PluginWire.WriteNullableValue<long>(codec, BestRaceMs, e190 => PluginWire.WriteInt64(codec, e190, 0L, long.MaxValue))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("bestRaceMs", PluginWire.WriteNullableValue<long>(codec, BestRaceMs, e192 => PluginWire.WriteInt64(codec, e192, 0L, long.MaxValue))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("bestStreak", PluginWire.WriteInt64(codec, BestStreak, 0L, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("bestTipCents", PluginWire.WriteInt64(codec, BestTipCents, 0L, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("currentStreak", PluginWire.WriteInt64(codec, CurrentStreak, 0L, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("deliveries", PluginWire.WriteInt64(codec, Deliveries, 0L, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("earningsCents", PluginWire.WriteInt64(codec, EarningsCents, 0L, long.MaxValue)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("earningsHistory", PluginWire.WriteArray<EarningsDayView>(codec, EarningsHistory, 0, 14, e191 => PluginWire.WriteModel(codec, e191))));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("lastPoliceFine", PluginWire.WriteNullableRef<LastPoliceFine>(codec, LastPoliceFine, e192 => PluginWire.WriteModel(codec, e192))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("earningsHistory", PluginWire.WriteArray<EarningsDayView>(codec, EarningsHistory, 0, 14, e193 => PluginWire.WriteModel(codec, e193))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("lastPoliceFine", PluginWire.WriteNullableRef<LastPoliceFine>(codec, LastPoliceFine, e194 => PluginWire.WriteModel(codec, e194))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("level", PluginWire.WriteInt64(codec, Level, 1L, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("loginBonus", PluginWire.WriteModel(codec, LoginBonus)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("ratingX100", PluginWire.WriteInt64(codec, RatingX100, 0L, long.MaxValue)));
@@ -6362,14 +6448,14 @@ namespace OpenPlay.PackageRide
         public static ProgressionStats FromJson(OpJson.JsonValue value)
         {
             var reader = new PluginWire.ObjectReader(value);
-            var f_BestRaceMs = PluginWire.ReadNullableValue<long>(reader.Require("bestRaceMs"), e193 => PluginWire.ReadInt64(e193, 0L, long.MaxValue));
+            var f_BestRaceMs = PluginWire.ReadNullableValue<long>(reader.Require("bestRaceMs"), e195 => PluginWire.ReadInt64(e195, 0L, long.MaxValue));
             var f_BestStreak = PluginWire.ReadInt64(reader.Require("bestStreak"), 0L, long.MaxValue);
             var f_BestTipCents = PluginWire.ReadInt64(reader.Require("bestTipCents"), 0L, long.MaxValue);
             var f_CurrentStreak = PluginWire.ReadInt64(reader.Require("currentStreak"), 0L, long.MaxValue);
             var f_Deliveries = PluginWire.ReadInt64(reader.Require("deliveries"), 0L, long.MaxValue);
             var f_EarningsCents = PluginWire.ReadInt64(reader.Require("earningsCents"), 0L, long.MaxValue);
-            var f_EarningsHistory = PluginWire.ReadArray<EarningsDayView>(reader.Require("earningsHistory"), 0, 14, e194 => EarningsDayView.FromJson(e194));
-            var f_LastPoliceFine = PluginWire.ReadNullableRef<LastPoliceFine>(reader.Require("lastPoliceFine"), e195 => LastPoliceFine.FromJson(e195));
+            var f_EarningsHistory = PluginWire.ReadArray<EarningsDayView>(reader.Require("earningsHistory"), 0, 14, e196 => EarningsDayView.FromJson(e196));
+            var f_LastPoliceFine = PluginWire.ReadNullableRef<LastPoliceFine>(reader.Require("lastPoliceFine"), e197 => LastPoliceFine.FromJson(e197));
             var f_Level = PluginWire.ReadInt64(reader.Require("level"), 1L, long.MaxValue);
             var f_LoginBonus = LoginBonusView.FromJson(reader.Require("loginBonus"));
             var f_RatingX100 = PluginWire.ReadInt64(reader.Require("ratingX100"), 0L, long.MaxValue);
@@ -6922,7 +7008,7 @@ namespace OpenPlay.PackageRide
         {
             var reader = new PluginWire.ObjectReader(value);
             global::System.Guid? f_RaceId = default;
-            if (reader.TryTake("raceId", out var e196)) f_RaceId = PluginWire.ReadNullableValue<global::System.Guid>(e196, e197 => PluginWire.ReadUuid(e197));
+            if (reader.TryTake("raceId", out var e198)) f_RaceId = PluginWire.ReadNullableValue<global::System.Guid>(e198, e199 => PluginWire.ReadUuid(e199));
             reader.Finish();
             return new RaceWagerQueryInput
             {
@@ -6948,7 +7034,7 @@ namespace OpenPlay.PackageRide
         {
             if (codec == null) throw new global::System.ArgumentNullException(nameof(codec));
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("race", PluginWire.WriteNullableRef<RaceWagerView>(codec, Race, e198 => PluginWire.WriteModel(codec, e198))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("race", PluginWire.WriteNullableRef<RaceWagerView>(codec, Race, e200 => PluginWire.WriteModel(codec, e200))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("seatVersion", PluginWire.WriteInt64(codec, SeatVersion, 0L, long.MaxValue)));
             return codec.Object(fields);
         }
@@ -6960,7 +7046,7 @@ namespace OpenPlay.PackageRide
         public static RaceWagerQueryOutput FromJson(OpJson.JsonValue value)
         {
             var reader = new PluginWire.ObjectReader(value);
-            var f_Race = PluginWire.ReadNullableRef<RaceWagerView>(reader.Require("race"), e199 => RaceWagerView.FromJson(e199));
+            var f_Race = PluginWire.ReadNullableRef<RaceWagerView>(reader.Require("race"), e201 => RaceWagerView.FromJson(e201));
             var f_SeatVersion = PluginWire.ReadInt64(reader.Require("seatVersion"), 0L, long.MaxValue);
             reader.Finish();
             return new RaceWagerQueryOutput
@@ -6991,7 +7077,7 @@ namespace OpenPlay.PackageRide
         {
             if (codec == null) throw new global::System.ArgumentNullException(nameof(codec));
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("finishMs", PluginWire.WriteNullableValue<long>(codec, FinishMs, e200 => PluginWire.WriteInt64(codec, e200, 0L, long.MaxValue))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("finishMs", PluginWire.WriteNullableValue<long>(codec, FinishMs, e202 => PluginWire.WriteInt64(codec, e202, 0L, long.MaxValue))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("nextGate", PluginWire.WriteInt32(codec, NextGate, 0L, 5L)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("playerId", PluginWire.WriteUuid(codec, PlayerId)));
             return codec.Object(fields);
@@ -7004,7 +7090,7 @@ namespace OpenPlay.PackageRide
         public static RaceWagerRacerView FromJson(OpJson.JsonValue value)
         {
             var reader = new PluginWire.ObjectReader(value);
-            var f_FinishMs = PluginWire.ReadNullableValue<long>(reader.Require("finishMs"), e201 => PluginWire.ReadInt64(e201, 0L, long.MaxValue));
+            var f_FinishMs = PluginWire.ReadNullableValue<long>(reader.Require("finishMs"), e203 => PluginWire.ReadInt64(e203, 0L, long.MaxValue));
             var f_NextGate = PluginWire.ReadInt32(reader.Require("nextGate"), 0L, 5L);
             var f_PlayerId = PluginWire.ReadUuid(reader.Require("playerId"));
             reader.Finish();
@@ -7047,11 +7133,11 @@ namespace OpenPlay.PackageRide
             if (codec == null) throw new global::System.ArgumentNullException(nameof(codec));
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("bonusMinor", PluginWire.WriteInt64(codec, BonusMinor, 0L, long.MaxValue)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("forfeitPlayerId", PluginWire.WriteNullableValue<global::System.Guid>(codec, ForfeitPlayerId, e202 => PluginWire.WriteUuid(codec, e202))));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("forfeitReason", PluginWire.WriteNullableValue<RaceWagerForfeitReason>(codec, ForfeitReason, e203 => PluginWire.WriteEnum<RaceWagerForfeitReason>(codec, e203, RaceWagerForfeitReasonWire.ToWire))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("forfeitPlayerId", PluginWire.WriteNullableValue<global::System.Guid>(codec, ForfeitPlayerId, e204 => PluginWire.WriteUuid(codec, e204))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("forfeitReason", PluginWire.WriteNullableValue<RaceWagerForfeitReason>(codec, ForfeitReason, e205 => PluginWire.WriteEnum<RaceWagerForfeitReason>(codec, e205, RaceWagerForfeitReasonWire.ToWire))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("kind", PluginWire.WriteEnum<RaceWagerSettlementKind>(codec, Kind, RaceWagerSettlementKindWire.ToWire)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("prizeMinor", PluginWire.WriteInt64(codec, PrizeMinor, 0L, long.MaxValue)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("winnerPlayerId", PluginWire.WriteNullableValue<global::System.Guid>(codec, WinnerPlayerId, e204 => PluginWire.WriteUuid(codec, e204))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("winnerPlayerId", PluginWire.WriteNullableValue<global::System.Guid>(codec, WinnerPlayerId, e206 => PluginWire.WriteUuid(codec, e206))));
             return codec.Object(fields);
         }
 
@@ -7063,11 +7149,11 @@ namespace OpenPlay.PackageRide
         {
             var reader = new PluginWire.ObjectReader(value);
             var f_BonusMinor = PluginWire.ReadInt64(reader.Require("bonusMinor"), 0L, long.MaxValue);
-            var f_ForfeitPlayerId = PluginWire.ReadNullableValue<global::System.Guid>(reader.Require("forfeitPlayerId"), e205 => PluginWire.ReadUuid(e205));
-            var f_ForfeitReason = PluginWire.ReadNullableValue<RaceWagerForfeitReason>(reader.Require("forfeitReason"), e206 => PluginWire.ReadEnum<RaceWagerForfeitReason>(e206, RaceWagerForfeitReasonWire.TryParse));
+            var f_ForfeitPlayerId = PluginWire.ReadNullableValue<global::System.Guid>(reader.Require("forfeitPlayerId"), e207 => PluginWire.ReadUuid(e207));
+            var f_ForfeitReason = PluginWire.ReadNullableValue<RaceWagerForfeitReason>(reader.Require("forfeitReason"), e208 => PluginWire.ReadEnum<RaceWagerForfeitReason>(e208, RaceWagerForfeitReasonWire.TryParse));
             var f_Kind = PluginWire.ReadEnum<RaceWagerSettlementKind>(reader.Require("kind"), RaceWagerSettlementKindWire.TryParse);
             var f_PrizeMinor = PluginWire.ReadInt64(reader.Require("prizeMinor"), 0L, long.MaxValue);
-            var f_WinnerPlayerId = PluginWire.ReadNullableValue<global::System.Guid>(reader.Require("winnerPlayerId"), e207 => PluginWire.ReadUuid(e207));
+            var f_WinnerPlayerId = PluginWire.ReadNullableValue<global::System.Guid>(reader.Require("winnerPlayerId"), e209 => PluginWire.ReadUuid(e209));
             reader.Finish();
             return new RaceWagerSettlementView
             {
@@ -7143,11 +7229,11 @@ namespace OpenPlay.PackageRide
         {
             if (codec == null) throw new global::System.ArgumentNullException(nameof(codec));
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("cancelReason", PluginWire.WriteNullableValue<RaceWagerCancelReason>(codec, CancelReason, e208 => PluginWire.WriteEnum<RaceWagerCancelReason>(codec, e208, RaceWagerCancelReasonWire.ToWire))));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("deadlineMs", PluginWire.WriteNullableValue<long>(codec, DeadlineMs, e209 => PluginWire.WriteInt64(codec, e209, long.MinValue, long.MaxValue))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("cancelReason", PluginWire.WriteNullableValue<RaceWagerCancelReason>(codec, CancelReason, e210 => PluginWire.WriteEnum<RaceWagerCancelReason>(codec, e210, RaceWagerCancelReasonWire.ToWire))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("deadlineMs", PluginWire.WriteNullableValue<long>(codec, DeadlineMs, e211 => PluginWire.WriteInt64(codec, e211, long.MinValue, long.MaxValue))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("expiresAtMs", PluginWire.WriteInt64(codec, ExpiresAtMs, long.MinValue, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("gates", PluginWire.WriteInt32(codec, Gates, 1L, 5L)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("goAtMs", PluginWire.WriteNullableValue<long>(codec, GoAtMs, e210 => PluginWire.WriteInt64(codec, e210, long.MinValue, long.MaxValue))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("goAtMs", PluginWire.WriteNullableValue<long>(codec, GoAtMs, e212 => PluginWire.WriteInt64(codec, e212, long.MinValue, long.MaxValue))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("guest", PluginWire.WriteModel(codec, Guest)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("host", PluginWire.WriteModel(codec, Host)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("invitedAtMs", PluginWire.WriteInt64(codec, InvitedAtMs, long.MinValue, long.MaxValue)));
@@ -7155,8 +7241,8 @@ namespace OpenPlay.PackageRide
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("phase", PluginWire.WriteEnum<RaceWagerPhase>(codec, Phase, RaceWagerPhaseWire.ToWire)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("potMinor", PluginWire.WriteInt64(codec, PotMinor, 0L, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("raceId", PluginWire.WriteUuid(codec, RaceId)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("seed", PluginWire.WriteNullableValue<long>(codec, Seed, e211 => PluginWire.WriteInt64(codec, e211, 1L, long.MaxValue))));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("settlement", PluginWire.WriteNullableRef<RaceWagerSettlementView>(codec, Settlement, e212 => PluginWire.WriteModel(codec, e212))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("seed", PluginWire.WriteNullableValue<long>(codec, Seed, e213 => PluginWire.WriteInt64(codec, e213, 1L, long.MaxValue))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("settlement", PluginWire.WriteNullableRef<RaceWagerSettlementView>(codec, Settlement, e214 => PluginWire.WriteModel(codec, e214))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("stake", PluginWire.WriteEnum<RaceWagerStake>(codec, Stake, RaceWagerStakeWire.ToWire)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("stakeMinor", PluginWire.WriteInt64(codec, StakeMinor, 0L, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("version", PluginWire.WriteInt64(codec, Version, 0L, long.MaxValue)));
@@ -7170,11 +7256,11 @@ namespace OpenPlay.PackageRide
         public static RaceWagerView FromJson(OpJson.JsonValue value)
         {
             var reader = new PluginWire.ObjectReader(value);
-            var f_CancelReason = PluginWire.ReadNullableValue<RaceWagerCancelReason>(reader.Require("cancelReason"), e213 => PluginWire.ReadEnum<RaceWagerCancelReason>(e213, RaceWagerCancelReasonWire.TryParse));
-            var f_DeadlineMs = PluginWire.ReadNullableValue<long>(reader.Require("deadlineMs"), e214 => PluginWire.ReadInt64(e214, long.MinValue, long.MaxValue));
+            var f_CancelReason = PluginWire.ReadNullableValue<RaceWagerCancelReason>(reader.Require("cancelReason"), e215 => PluginWire.ReadEnum<RaceWagerCancelReason>(e215, RaceWagerCancelReasonWire.TryParse));
+            var f_DeadlineMs = PluginWire.ReadNullableValue<long>(reader.Require("deadlineMs"), e216 => PluginWire.ReadInt64(e216, long.MinValue, long.MaxValue));
             var f_ExpiresAtMs = PluginWire.ReadInt64(reader.Require("expiresAtMs"), long.MinValue, long.MaxValue);
             var f_Gates = PluginWire.ReadInt32(reader.Require("gates"), 1L, 5L);
-            var f_GoAtMs = PluginWire.ReadNullableValue<long>(reader.Require("goAtMs"), e215 => PluginWire.ReadInt64(e215, long.MinValue, long.MaxValue));
+            var f_GoAtMs = PluginWire.ReadNullableValue<long>(reader.Require("goAtMs"), e217 => PluginWire.ReadInt64(e217, long.MinValue, long.MaxValue));
             var f_Guest = RaceWagerRacerView.FromJson(reader.Require("guest"));
             var f_Host = RaceWagerRacerView.FromJson(reader.Require("host"));
             var f_InvitedAtMs = PluginWire.ReadInt64(reader.Require("invitedAtMs"), long.MinValue, long.MaxValue);
@@ -7182,8 +7268,8 @@ namespace OpenPlay.PackageRide
             var f_Phase = PluginWire.ReadEnum<RaceWagerPhase>(reader.Require("phase"), RaceWagerPhaseWire.TryParse);
             var f_PotMinor = PluginWire.ReadInt64(reader.Require("potMinor"), 0L, long.MaxValue);
             var f_RaceId = PluginWire.ReadUuid(reader.Require("raceId"));
-            var f_Seed = PluginWire.ReadNullableValue<long>(reader.Require("seed"), e216 => PluginWire.ReadInt64(e216, 1L, long.MaxValue));
-            var f_Settlement = PluginWire.ReadNullableRef<RaceWagerSettlementView>(reader.Require("settlement"), e217 => RaceWagerSettlementView.FromJson(e217));
+            var f_Seed = PluginWire.ReadNullableValue<long>(reader.Require("seed"), e218 => PluginWire.ReadInt64(e218, 1L, long.MaxValue));
+            var f_Settlement = PluginWire.ReadNullableRef<RaceWagerSettlementView>(reader.Require("settlement"), e219 => RaceWagerSettlementView.FromJson(e219));
             var f_Stake = PluginWire.ReadEnum<RaceWagerStake>(reader.Require("stake"), RaceWagerStakeWire.TryParse);
             var f_StakeMinor = PluginWire.ReadInt64(reader.Require("stakeMinor"), 0L, long.MaxValue);
             var f_Version = PluginWire.ReadInt64(reader.Require("version"), 0L, long.MaxValue);
@@ -7239,9 +7325,9 @@ namespace OpenPlay.PackageRide
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("clientSequence", PluginWire.WriteInt64(codec, ClientSequence, 0L, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("kind", PluginWire.WriteEnum<SocialSignalKind>(codec, Kind, SocialSignalKindWire.ToWire)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("raceId", PluginWire.WriteNullableRef<string>(codec, RaceId, e218 => PluginWire.WriteString(codec, e218, 1, 64, 0))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("raceId", PluginWire.WriteNullableRef<string>(codec, RaceId, e220 => PluginWire.WriteString(codec, e220, 1, 64, 0))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("roomId", PluginWire.WriteString(codec, RoomId, 1, 64, 0)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("text", PluginWire.WriteNullableRef<string>(codec, Text, e219 => PluginWire.WriteString(codec, e219, 0, 280, 0))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("text", PluginWire.WriteNullableRef<string>(codec, Text, e221 => PluginWire.WriteString(codec, e221, 0, 280, 0))));
             return codec.Object(fields);
         }
 
@@ -7254,9 +7340,9 @@ namespace OpenPlay.PackageRide
             var reader = new PluginWire.ObjectReader(value);
             var f_ClientSequence = PluginWire.ReadInt64(reader.Require("clientSequence"), 0L, long.MaxValue);
             var f_Kind = PluginWire.ReadEnum<SocialSignalKind>(reader.Require("kind"), SocialSignalKindWire.TryParse);
-            var f_RaceId = PluginWire.ReadNullableRef<string>(reader.Require("raceId"), e220 => PluginWire.ReadString(e220, 1, 64, 0));
+            var f_RaceId = PluginWire.ReadNullableRef<string>(reader.Require("raceId"), e222 => PluginWire.ReadString(e222, 1, 64, 0));
             var f_RoomId = PluginWire.ReadString(reader.Require("roomId"), 1, 64, 0);
-            var f_Text = PluginWire.ReadNullableRef<string>(reader.Require("text"), e221 => PluginWire.ReadString(e221, 0, 280, 0));
+            var f_Text = PluginWire.ReadNullableRef<string>(reader.Require("text"), e223 => PluginWire.ReadString(e223, 0, 280, 0));
             reader.Finish();
             return new SocialSignalInput
             {
@@ -7308,10 +7394,10 @@ namespace OpenPlay.PackageRide
             if (AuthorName != null) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("authorName", PluginWire.WriteString(codec, AuthorName, 1, 24, 0)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("clientSequence", PluginWire.WriteInt64(codec, ClientSequence, 0L, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("kind", PluginWire.WriteEnum<SocialSignalKind>(codec, Kind, SocialSignalKindWire.ToWire)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("raceId", PluginWire.WriteNullableRef<string>(codec, RaceId, e222 => PluginWire.WriteString(codec, e222, 1, 64, 0))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("raceId", PluginWire.WriteNullableRef<string>(codec, RaceId, e224 => PluginWire.WriteString(codec, e224, 1, 64, 0))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("roomId", PluginWire.WriteString(codec, RoomId, 1, 64, 0)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("serverSequence", PluginWire.WriteInt64(codec, ServerSequence, 0L, long.MaxValue)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("text", PluginWire.WriteNullableRef<string>(codec, Text, e223 => PluginWire.WriteString(codec, e223, 0, 120, 0))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("text", PluginWire.WriteNullableRef<string>(codec, Text, e225 => PluginWire.WriteString(codec, e225, 0, 120, 0))));
             return codec.Object(fields);
         }
 
@@ -7324,13 +7410,13 @@ namespace OpenPlay.PackageRide
             var reader = new PluginWire.ObjectReader(value);
             var f_Accepted = PluginWire.ReadBool(reader.Require("accepted"));
             string f_AuthorName = default;
-            if (reader.TryTake("authorName", out var e224)) f_AuthorName = PluginWire.ReadString(e224, 1, 24, 0);
+            if (reader.TryTake("authorName", out var e226)) f_AuthorName = PluginWire.ReadString(e226, 1, 24, 0);
             var f_ClientSequence = PluginWire.ReadInt64(reader.Require("clientSequence"), 0L, long.MaxValue);
             var f_Kind = PluginWire.ReadEnum<SocialSignalKind>(reader.Require("kind"), SocialSignalKindWire.TryParse);
-            var f_RaceId = PluginWire.ReadNullableRef<string>(reader.Require("raceId"), e225 => PluginWire.ReadString(e225, 1, 64, 0));
+            var f_RaceId = PluginWire.ReadNullableRef<string>(reader.Require("raceId"), e227 => PluginWire.ReadString(e227, 1, 64, 0));
             var f_RoomId = PluginWire.ReadString(reader.Require("roomId"), 1, 64, 0);
             var f_ServerSequence = PluginWire.ReadInt64(reader.Require("serverSequence"), 0L, long.MaxValue);
-            var f_Text = PluginWire.ReadNullableRef<string>(reader.Require("text"), e226 => PluginWire.ReadString(e226, 0, 120, 0));
+            var f_Text = PluginWire.ReadNullableRef<string>(reader.Require("text"), e228 => PluginWire.ReadString(e228, 0, 120, 0));
             reader.Finish();
             return new SocialSignalState
             {
@@ -7382,7 +7468,7 @@ namespace OpenPlay.PackageRide
             var f_ElapsedMs = PluginWire.ReadInt64(reader.Require("elapsedMs"), 1000L, 3600000L);
             var f_ExpectedVersion = PluginWire.ReadInt64(reader.Require("expectedVersion"), 0L, long.MaxValue);
             global::System.Guid? f_RunId = default;
-            if (reader.TryTake("runId", out var e227)) f_RunId = PluginWire.ReadUuid(e227);
+            if (reader.TryTake("runId", out var e229)) f_RunId = PluginWire.ReadUuid(e229);
             reader.Finish();
             return new SprintInput
             {
@@ -7433,7 +7519,7 @@ namespace OpenPlay.PackageRide
             var f_BestRaceMs = PluginWire.ReadInt64(reader.Require("bestRaceMs"), 0L, long.MaxValue);
             var f_Improved = PluginWire.ReadBool(reader.Require("improved"));
             long? f_MeasuredMs = default;
-            if (reader.TryTake("measuredMs", out var e228)) f_MeasuredMs = PluginWire.ReadInt64(e228, 0L, long.MaxValue);
+            if (reader.TryTake("measuredMs", out var e230)) f_MeasuredMs = PluginWire.ReadInt64(e230, 0L, long.MaxValue);
             var f_Version = PluginWire.ReadInt64(reader.Require("version"), 0L, long.MaxValue);
             reader.Finish();
             return new SprintOutput
@@ -7635,7 +7721,7 @@ namespace OpenPlay.PackageRide
         {
             if (codec == null) throw new global::System.ArgumentNullException(nameof(codec));
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("arrivedAtMs", PluginWire.WriteNullableValue<long>(codec, ArrivedAtMs, e229 => PluginWire.WriteInt64(codec, e229, long.MinValue, long.MaxValue))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("arrivedAtMs", PluginWire.WriteNullableValue<long>(codec, ArrivedAtMs, e231 => PluginWire.WriteInt64(codec, e231, long.MinValue, long.MaxValue))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("cargoIntegrityBp", PluginWire.WriteInt64(codec, CargoIntegrityBp, 3000L, 10000L)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("dropoffVisited", PluginWire.WriteBool(codec, DropoffVisited)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("dropoffXMm", PluginWire.WriteInt64(codec, DropoffXMm, long.MinValue, long.MaxValue)));
@@ -7643,7 +7729,7 @@ namespace OpenPlay.PackageRide
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("pickupVisited", PluginWire.WriteBool(codec, PickupVisited)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("pickupXMm", PluginWire.WriteInt64(codec, PickupXMm, long.MinValue, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("pickupZMm", PluginWire.WriteInt64(codec, PickupZMm, long.MinValue, long.MaxValue)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("proofId", PluginWire.WriteNullableValue<global::System.Guid>(codec, ProofId, e230 => PluginWire.WriteUuid(codec, e230))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("proofId", PluginWire.WriteNullableValue<global::System.Guid>(codec, ProofId, e232 => PluginWire.WriteUuid(codec, e232))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("tripId", PluginWire.WriteString(codec, TripId, 1, 128, 0)));
             return codec.Object(fields);
         }
@@ -7655,7 +7741,7 @@ namespace OpenPlay.PackageRide
         public static StreetDelivery FromJson(OpJson.JsonValue value)
         {
             var reader = new PluginWire.ObjectReader(value);
-            var f_ArrivedAtMs = PluginWire.ReadNullableValue<long>(reader.Require("arrivedAtMs"), e231 => PluginWire.ReadInt64(e231, long.MinValue, long.MaxValue));
+            var f_ArrivedAtMs = PluginWire.ReadNullableValue<long>(reader.Require("arrivedAtMs"), e233 => PluginWire.ReadInt64(e233, long.MinValue, long.MaxValue));
             var f_CargoIntegrityBp = PluginWire.ReadInt64(reader.Require("cargoIntegrityBp"), 3000L, 10000L);
             var f_DropoffVisited = PluginWire.ReadBool(reader.Require("dropoffVisited"));
             var f_DropoffXMm = PluginWire.ReadInt64(reader.Require("dropoffXMm"), long.MinValue, long.MaxValue);
@@ -7663,7 +7749,7 @@ namespace OpenPlay.PackageRide
             var f_PickupVisited = PluginWire.ReadBool(reader.Require("pickupVisited"));
             var f_PickupXMm = PluginWire.ReadInt64(reader.Require("pickupXMm"), long.MinValue, long.MaxValue);
             var f_PickupZMm = PluginWire.ReadInt64(reader.Require("pickupZMm"), long.MinValue, long.MaxValue);
-            var f_ProofId = PluginWire.ReadNullableValue<global::System.Guid>(reader.Require("proofId"), e232 => PluginWire.ReadUuid(e232));
+            var f_ProofId = PluginWire.ReadNullableValue<global::System.Guid>(reader.Require("proofId"), e234 => PluginWire.ReadUuid(e234));
             var f_TripId = PluginWire.ReadString(reader.Require("tripId"), 1, 128, 0);
             reader.Finish();
             return new StreetDelivery
@@ -7687,6 +7773,9 @@ namespace OpenPlay.PackageRide
     {
         /// <summary>`brakeBp` alanı.</summary>
         public int BrakeBp { get; set; }
+
+        /// <summary>`catalogHash` alanı (isteğe bağlı; null = yok).</summary>
+        public string CatalogHash { get; set; }
 
         /// <summary>`cityId` alanı.</summary>
         public string CityId { get; set; }
@@ -7730,6 +7819,7 @@ namespace OpenPlay.PackageRide
             if (codec == null) throw new global::System.ArgumentNullException(nameof(codec));
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("brakeBp", PluginWire.WriteInt32(codec, BrakeBp, 0L, 10000L)));
+            if (CatalogHash != null) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("catalogHash", PluginWire.WriteString(codec, CatalogHash, 1, 64, 0)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("cityId", PluginWire.WriteString(codec, CityId, 1, 64, 0)));
             if (Paused.HasValue) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("paused", PluginWire.WriteBool(codec, Paused.Value)));
             if (ResetAfterCapture.HasValue) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("resetAfterCapture", PluginWire.WriteBool(codec, ResetAfterCapture.Value)));
@@ -7752,28 +7842,31 @@ namespace OpenPlay.PackageRide
         {
             var reader = new PluginWire.ObjectReader(value);
             var f_BrakeBp = PluginWire.ReadInt32(reader.Require("brakeBp"), 0L, 10000L);
+            string f_CatalogHash = default;
+            if (reader.TryTake("catalogHash", out var e235)) f_CatalogHash = PluginWire.ReadString(e235, 1, 64, 0);
             var f_CityId = PluginWire.ReadString(reader.Require("cityId"), 1, 64, 0);
             bool? f_Paused = default;
-            if (reader.TryTake("paused", out var e233)) f_Paused = PluginWire.ReadBool(e233);
+            if (reader.TryTake("paused", out var e236)) f_Paused = PluginWire.ReadBool(e236);
             bool? f_ResetAfterCapture = default;
-            if (reader.TryTake("resetAfterCapture", out var e234)) f_ResetAfterCapture = PluginWire.ReadBool(e234);
+            if (reader.TryTake("resetAfterCapture", out var e237)) f_ResetAfterCapture = PluginWire.ReadBool(e237);
             bool? f_ResetToNearestRoad = default;
-            if (reader.TryTake("resetToNearestRoad", out var e235)) f_ResetToNearestRoad = PluginWire.ReadBool(e235);
+            if (reader.TryTake("resetToNearestRoad", out var e238)) f_ResetToNearestRoad = PluginWire.ReadBool(e238);
             bool? f_ResetToSpawn = default;
-            if (reader.TryTake("resetToSpawn", out var e236)) f_ResetToSpawn = PluginWire.ReadBool(e236);
+            if (reader.TryTake("resetToSpawn", out var e239)) f_ResetToSpawn = PluginWire.ReadBool(e239);
             PullOverResponse? f_RespondPullOver = default;
-            if (reader.TryTake("respondPullOver", out var e237)) f_RespondPullOver = PluginWire.ReadEnum<PullOverResponse>(e237, PullOverResponseWire.TryParse);
+            if (reader.TryTake("respondPullOver", out var e240)) f_RespondPullOver = PluginWire.ReadEnum<PullOverResponse>(e240, PullOverResponseWire.TryParse);
             var f_SteeringBp = PluginWire.ReadInt32(reader.Require("steeringBp"), -10000L, 10000L);
             bool? f_SyncDelivery = default;
-            if (reader.TryTake("syncDelivery", out var e238)) f_SyncDelivery = PluginWire.ReadBool(e238);
+            if (reader.TryTake("syncDelivery", out var e241)) f_SyncDelivery = PluginWire.ReadBool(e241);
             bool? f_SyncVehicle = default;
-            if (reader.TryTake("syncVehicle", out var e239)) f_SyncVehicle = PluginWire.ReadBool(e239);
+            if (reader.TryTake("syncVehicle", out var e242)) f_SyncVehicle = PluginWire.ReadBool(e242);
             var f_ThrottleBp = PluginWire.ReadInt32(reader.Require("throttleBp"), -10000L, 10000L);
             var f_Tick = PluginWire.ReadInt64(reader.Require("tick"), 0L, 9000000000L);
             reader.Finish();
             return new StreetInput
             {
                 BrakeBp = f_BrakeBp,
+                CatalogHash = f_CatalogHash,
                 CityId = f_CityId,
                 Paused = f_Paused,
                 ResetAfterCapture = f_ResetAfterCapture,
@@ -7879,19 +7972,19 @@ namespace OpenPlay.PackageRide
             if (codec == null) throw new global::System.ArgumentNullException(nameof(codec));
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("accountRevision", PluginWire.WriteInt64(codec, AccountRevision, 0L, long.MaxValue)));
-            if (BrokenProps != null) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("brokenProps", PluginWire.WriteArray<BrokenProp>(codec, BrokenProps, 0, 4, e240 => PluginWire.WriteModel(codec, e240))));
+            if (BrokenProps != null) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("brokenProps", PluginWire.WriteArray<BrokenProp>(codec, BrokenProps, 0, 4, e243 => PluginWire.WriteModel(codec, e243))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("cityId", PluginWire.WriteString(codec, CityId, 1, 64, 0)));
             if (Delivery != null) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("delivery", PluginWire.WriteModel(codec, Delivery)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("graphHash", PluginWire.WriteString(codec, GraphHash, 64, 64, 1)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("graphRevision", PluginWire.WriteInt32(codec, GraphRevision, 1L, 1L)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("knockedWalkers", PluginWire.WriteArray<KnockedWalker>(codec, KnockedWalkers, 0, 4, e241 => PluginWire.WriteModel(codec, e241))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("knockedWalkers", PluginWire.WriteArray<KnockedWalker>(codec, KnockedWalkers, 0, 4, e244 => PluginWire.WriteModel(codec, e244))));
             if (LastImpact != null) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("lastImpact", PluginWire.WriteModel(codec, LastImpact)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("lastInputTick", PluginWire.WriteInt64(codec, LastInputTick, 0L, 9000000000L)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("lastServerSequence", PluginWire.WriteInt64(codec, LastServerSequence, 0L, 9000000000L)));
             if (LateralSpeedMmPerSecond.HasValue) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("lateralSpeedMmPerSecond", PluginWire.WriteInt32(codec, LateralSpeedMmPerSecond.Value, -90000L, 90000L)));
-            if (NpcOffsets != null) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("npcOffsets", PluginWire.WriteArray<NpcOffset>(codec, NpcOffsets, 0, 4, e242 => PluginWire.WriteModel(codec, e242))));
+            if (NpcOffsets != null) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("npcOffsets", PluginWire.WriteArray<NpcOffset>(codec, NpcOffsets, 0, 4, e245 => PluginWire.WriteModel(codec, e245))));
             if (Paused.HasValue) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("paused", PluginWire.WriteBool(codec, Paused.Value)));
-            if (PeerBrokenProps != null) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("peerBrokenProps", PluginWire.WriteArray<BrokenProp>(codec, PeerBrokenProps, 0, 8, e243 => PluginWire.WriteModel(codec, e243))));
+            if (PeerBrokenProps != null) fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("peerBrokenProps", PluginWire.WriteArray<BrokenProp>(codec, PeerBrokenProps, 0, 8, e246 => PluginWire.WriteModel(codec, e246))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("police", PluginWire.WriteModel(codec, Police)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("raceWagerRevision", PluginWire.WriteInt64(codec, RaceWagerRevision, 0L, long.MaxValue)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("sessionId", PluginWire.WriteString(codec, SessionId, 1, 128, 0)));
@@ -7916,38 +8009,38 @@ namespace OpenPlay.PackageRide
             var reader = new PluginWire.ObjectReader(value);
             var f_AccountRevision = PluginWire.ReadInt64(reader.Require("accountRevision"), 0L, long.MaxValue);
             global::System.Collections.Generic.IReadOnlyList<BrokenProp> f_BrokenProps = default;
-            if (reader.TryTake("brokenProps", out var e244)) f_BrokenProps = PluginWire.ReadArray<BrokenProp>(e244, 0, 4, e245 => BrokenProp.FromJson(e245));
+            if (reader.TryTake("brokenProps", out var e247)) f_BrokenProps = PluginWire.ReadArray<BrokenProp>(e247, 0, 4, e248 => BrokenProp.FromJson(e248));
             var f_CityId = PluginWire.ReadString(reader.Require("cityId"), 1, 64, 0);
             StreetDelivery f_Delivery = default;
-            if (reader.TryTake("delivery", out var e246)) f_Delivery = StreetDelivery.FromJson(e246);
+            if (reader.TryTake("delivery", out var e249)) f_Delivery = StreetDelivery.FromJson(e249);
             var f_GraphHash = PluginWire.ReadString(reader.Require("graphHash"), 64, 64, 1);
             var f_GraphRevision = PluginWire.ReadInt32(reader.Require("graphRevision"), 1L, 1L);
-            var f_KnockedWalkers = PluginWire.ReadArray<KnockedWalker>(reader.Require("knockedWalkers"), 0, 4, e247 => KnockedWalker.FromJson(e247));
+            var f_KnockedWalkers = PluginWire.ReadArray<KnockedWalker>(reader.Require("knockedWalkers"), 0, 4, e250 => KnockedWalker.FromJson(e250));
             LastImpact f_LastImpact = default;
-            if (reader.TryTake("lastImpact", out var e248)) f_LastImpact = LastImpact.FromJson(e248);
+            if (reader.TryTake("lastImpact", out var e251)) f_LastImpact = LastImpact.FromJson(e251);
             var f_LastInputTick = PluginWire.ReadInt64(reader.Require("lastInputTick"), 0L, 9000000000L);
             var f_LastServerSequence = PluginWire.ReadInt64(reader.Require("lastServerSequence"), 0L, 9000000000L);
             int? f_LateralSpeedMmPerSecond = default;
-            if (reader.TryTake("lateralSpeedMmPerSecond", out var e249)) f_LateralSpeedMmPerSecond = PluginWire.ReadInt32(e249, -90000L, 90000L);
+            if (reader.TryTake("lateralSpeedMmPerSecond", out var e252)) f_LateralSpeedMmPerSecond = PluginWire.ReadInt32(e252, -90000L, 90000L);
             global::System.Collections.Generic.IReadOnlyList<NpcOffset> f_NpcOffsets = default;
-            if (reader.TryTake("npcOffsets", out var e250)) f_NpcOffsets = PluginWire.ReadArray<NpcOffset>(e250, 0, 4, e251 => NpcOffset.FromJson(e251));
+            if (reader.TryTake("npcOffsets", out var e253)) f_NpcOffsets = PluginWire.ReadArray<NpcOffset>(e253, 0, 4, e254 => NpcOffset.FromJson(e254));
             bool? f_Paused = default;
-            if (reader.TryTake("paused", out var e252)) f_Paused = PluginWire.ReadBool(e252);
+            if (reader.TryTake("paused", out var e255)) f_Paused = PluginWire.ReadBool(e255);
             global::System.Collections.Generic.IReadOnlyList<BrokenProp> f_PeerBrokenProps = default;
-            if (reader.TryTake("peerBrokenProps", out var e253)) f_PeerBrokenProps = PluginWire.ReadArray<BrokenProp>(e253, 0, 8, e254 => BrokenProp.FromJson(e254));
+            if (reader.TryTake("peerBrokenProps", out var e256)) f_PeerBrokenProps = PluginWire.ReadArray<BrokenProp>(e256, 0, 8, e257 => BrokenProp.FromJson(e257));
             var f_Police = PoliceProjection.FromJson(reader.Require("police"));
             var f_RaceWagerRevision = PluginWire.ReadInt64(reader.Require("raceWagerRevision"), 0L, long.MaxValue);
             var f_SessionId = PluginWire.ReadString(reader.Require("sessionId"), 1, 128, 0);
             var f_SpeedMmPerSecond = PluginWire.ReadInt32(reader.Require("speedMmPerSecond"), -90000L, 90000L);
             int? f_SpinMicroRadPerSecond = default;
-            if (reader.TryTake("spinMicroRadPerSecond", out var e255)) f_SpinMicroRadPerSecond = PluginWire.ReadInt32(e255, -4500000L, 4500000L);
+            if (reader.TryTake("spinMicroRadPerSecond", out var e258)) f_SpinMicroRadPerSecond = PluginWire.ReadInt32(e258, -4500000L, 4500000L);
             long? f_StepServerMs = default;
-            if (reader.TryTake("stepServerMs", out var e256)) f_StepServerMs = PluginWire.ReadInt64(e256, 0L, long.MaxValue);
+            if (reader.TryTake("stepServerMs", out var e259)) f_StepServerMs = PluginWire.ReadInt64(e259, 0L, long.MaxValue);
             var f_Vehicle = VehicleProjection.FromJson(reader.Require("vehicle"));
             string f_VehicleId = default;
-            if (reader.TryTake("vehicleId", out var e257)) f_VehicleId = PluginWire.ReadString(e257, 0, 32, 0);
+            if (reader.TryTake("vehicleId", out var e260)) f_VehicleId = PluginWire.ReadString(e260, 0, 32, 0);
             StreetVehicleTuning f_VehicleTuning = default;
-            if (reader.TryTake("vehicleTuning", out var e258)) f_VehicleTuning = StreetVehicleTuning.FromJson(e258);
+            if (reader.TryTake("vehicleTuning", out var e261)) f_VehicleTuning = StreetVehicleTuning.FromJson(e261);
             var f_XMm = PluginWire.ReadInt64(reader.Require("xMm"), -1000000000L, 1000000000L);
             var f_YawMilliRad = PluginWire.ReadInt32(reader.Require("yawMilliRad"), 0L, 6283185L);
             var f_ZMm = PluginWire.ReadInt64(reader.Require("zMm"), -1000000000L, 1000000000L);
@@ -8112,7 +8205,7 @@ namespace OpenPlay.PackageRide
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("cityId", PluginWire.WriteEnum<SurgeZonesCityId>(codec, CityId, SurgeZonesCityIdWire.ToWire)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("msUntilChange", PluginWire.WriteInt64(codec, MsUntilChange, 1L, 3600000L)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("serverNowMs", PluginWire.WriteInt64(codec, ServerNowMs, 0L, long.MaxValue)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("zones", PluginWire.WriteArray<SurgeZone>(codec, Zones, 0, 3, e259 => PluginWire.WriteModel(codec, e259))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("zones", PluginWire.WriteArray<SurgeZone>(codec, Zones, 0, 3, e262 => PluginWire.WriteModel(codec, e262))));
             return codec.Object(fields);
         }
 
@@ -8127,7 +8220,7 @@ namespace OpenPlay.PackageRide
             var f_CityId = PluginWire.ReadEnum<SurgeZonesCityId>(reader.Require("cityId"), SurgeZonesCityIdWire.TryParse);
             var f_MsUntilChange = PluginWire.ReadInt64(reader.Require("msUntilChange"), 1L, 3600000L);
             var f_ServerNowMs = PluginWire.ReadInt64(reader.Require("serverNowMs"), 0L, long.MaxValue);
-            var f_Zones = PluginWire.ReadArray<SurgeZone>(reader.Require("zones"), 0, 3, e260 => SurgeZone.FromJson(e260));
+            var f_Zones = PluginWire.ReadArray<SurgeZone>(reader.Require("zones"), 0, 3, e263 => SurgeZone.FromJson(e263));
             reader.Finish();
             return new SurgeZones
             {
@@ -8210,7 +8303,7 @@ namespace OpenPlay.PackageRide
             var f_ConditionBp = PluginWire.ReadInt64(reader.Require("conditionBp"), 0L, 10000L);
             var f_FuelBp = PluginWire.ReadInt64(reader.Require("fuelBp"), 0L, 10000L);
             long? f_OdometerMm = default;
-            if (reader.TryTake("odometerMm", out var e261)) f_OdometerMm = PluginWire.ReadInt64(e261, 0L, 999999999999L);
+            if (reader.TryTake("odometerMm", out var e264)) f_OdometerMm = PluginWire.ReadInt64(e264, 0L, 999999999999L);
             reader.Finish();
             return new VehicleProjection
             {
@@ -8257,7 +8350,7 @@ namespace OpenPlay.PackageRide
             var f_Action = PluginWire.ReadEnum<VehicleStatusAction>(reader.Require("action"), VehicleStatusActionWire.TryParse);
             var f_ExpectedVersion = PluginWire.ReadInt64(reader.Require("expectedVersion"), 0L, long.MaxValue);
             string f_VehicleId = default;
-            if (reader.TryTake("vehicleId", out var e262)) f_VehicleId = PluginWire.ReadNullableRef<string>(e262, e263 => PluginWire.ReadString(e263, 1, 32, 0));
+            if (reader.TryTake("vehicleId", out var e265)) f_VehicleId = PluginWire.ReadNullableRef<string>(e265, e266 => PluginWire.ReadString(e266, 1, 32, 0));
             reader.Finish();
             return new VehicleStatusMutationInput
             {
@@ -8361,7 +8454,7 @@ namespace OpenPlay.PackageRide
             if (codec == null) throw new global::System.ArgumentNullException(nameof(codec));
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("activeVehicleId", PluginWire.WriteString(codec, ActiveVehicleId, 1, 32, 0)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("vehicles", PluginWire.WriteArray<VehicleWearView>(codec, Vehicles, 0, int.MaxValue, e264 => PluginWire.WriteModel(codec, e264))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("vehicles", PluginWire.WriteArray<VehicleWearView>(codec, Vehicles, 0, int.MaxValue, e267 => PluginWire.WriteModel(codec, e267))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("version", PluginWire.WriteInt64(codec, Version, 0L, long.MaxValue)));
             return codec.Object(fields);
         }
@@ -8374,7 +8467,7 @@ namespace OpenPlay.PackageRide
         {
             var reader = new PluginWire.ObjectReader(value);
             var f_ActiveVehicleId = PluginWire.ReadString(reader.Require("activeVehicleId"), 1, 32, 0);
-            var f_Vehicles = PluginWire.ReadArray<VehicleWearView>(reader.Require("vehicles"), 0, int.MaxValue, e265 => VehicleWearView.FromJson(e265));
+            var f_Vehicles = PluginWire.ReadArray<VehicleWearView>(reader.Require("vehicles"), 0, int.MaxValue, e268 => VehicleWearView.FromJson(e268));
             var f_Version = PluginWire.ReadInt64(reader.Require("version"), 0L, long.MaxValue);
             reader.Finish();
             return new VehicleStatusSnapshot
@@ -8460,10 +8553,10 @@ namespace OpenPlay.PackageRide
             var fields = new global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>>();
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("catalogHash", PluginWire.WriteString(codec, CatalogHash, 64, 64, 1)));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("catalogRevision", codec.String("package-ride.catalog/v2")));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("cities", PluginWire.WriteArray<CatalogCity>(codec, Cities, 1, 16, e266 => PluginWire.WriteModel(codec, e266))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("cities", PluginWire.WriteArray<CatalogCity>(codec, Cities, 1, 16, e269 => PluginWire.WriteModel(codec, e269))));
             fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("defaultCityId", PluginWire.WriteString(codec, DefaultCityId, 0, 32, 0)));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("roadArtifacts", PluginWire.WriteArray<CatalogRoadArtifact>(codec, RoadArtifacts, 0, 16, e267 => PluginWire.WriteModel(codec, e267))));
-            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("vehicles", PluginWire.WriteArray<CatalogVehicle>(codec, Vehicles, 1, 32, e268 => PluginWire.WriteModel(codec, e268))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("roadArtifacts", PluginWire.WriteArray<CatalogRoadArtifact>(codec, RoadArtifacts, 0, 16, e270 => PluginWire.WriteModel(codec, e270))));
+            fields.Add(new global::System.Collections.Generic.KeyValuePair<string, OpJson.JsonValue>("vehicles", PluginWire.WriteArray<CatalogVehicle>(codec, Vehicles, 1, 32, e271 => PluginWire.WriteModel(codec, e271))));
             return codec.Object(fields);
         }
 
@@ -8476,10 +8569,10 @@ namespace OpenPlay.PackageRide
             var reader = new PluginWire.ObjectReader(value);
             var f_CatalogHash = PluginWire.ReadString(reader.Require("catalogHash"), 64, 64, 1);
             reader.RequireTag("catalogRevision", "package-ride.catalog/v2");
-            var f_Cities = PluginWire.ReadArray<CatalogCity>(reader.Require("cities"), 1, 16, e269 => CatalogCity.FromJson(e269));
+            var f_Cities = PluginWire.ReadArray<CatalogCity>(reader.Require("cities"), 1, 16, e272 => CatalogCity.FromJson(e272));
             var f_DefaultCityId = PluginWire.ReadString(reader.Require("defaultCityId"), 0, 32, 0);
-            var f_RoadArtifacts = PluginWire.ReadArray<CatalogRoadArtifact>(reader.Require("roadArtifacts"), 0, 16, e270 => CatalogRoadArtifact.FromJson(e270));
-            var f_Vehicles = PluginWire.ReadArray<CatalogVehicle>(reader.Require("vehicles"), 1, 32, e271 => CatalogVehicle.FromJson(e271));
+            var f_RoadArtifacts = PluginWire.ReadArray<CatalogRoadArtifact>(reader.Require("roadArtifacts"), 0, 16, e273 => CatalogRoadArtifact.FromJson(e273));
+            var f_Vehicles = PluginWire.ReadArray<CatalogVehicle>(reader.Require("vehicles"), 1, 32, e274 => CatalogVehicle.FromJson(e274));
             reader.Finish();
             return new WorldCatalog
             {

@@ -9,7 +9,7 @@ using OpRealtime = global::OpenPlay.Realtime;
 namespace OpenPlay.PackageRide
 {
     /// <summary>
-    /// package-ride eklentisinin pinli bağlaması (SPEC-0198 P28): pin, işlem tablosu ve modül tanımları artifact'tan üretilmiştir.
+    /// package-ride eklentisinin pinli bağlaması: pin, işlem tablosu ve modül tanımları artifact'tan üretilmiştir.
     /// Neden var: pin uyuşmazlığı (<c>UpgradeRequired</c>) ve yol/ileti türü hatası derleme zamanında kaynak yeniden üretilince görünür olsun.
     /// </summary>
     public static class PackageRideBinding
@@ -18,10 +18,10 @@ namespace OpenPlay.PackageRide
         public const string PluginId = "package-ride";
 
         /// <summary>Artifact sürümü (exact pin).</summary>
-        public const string Version = "1.43.0";
+        public const string Version = "1.44.0";
 
         /// <summary>Çözülmüş şema özeti (exact pin).</summary>
-        public const string SchemaSha256 = "1eee8da3b7a15bf771845c7540b320e384a4d3178538468cc7ba970debac327d";
+        public const string SchemaSha256 = "6228383c3948f44345e0ebde41c75d5d7b5bfeed0fea32f5a312f9d68a0d2ac3";
 
         /// <summary>Tel protokol sürümü (exact pin).</summary>
         public const int ProtocolVersion = 1;
@@ -47,6 +47,7 @@ namespace OpenPlay.PackageRide
             new OpPlugins.OperationDescriptor("getCityWorld", OpPlugins.OperationKind.Query, OpPlugins.OperationMethod.Get, "/v1/plugins/package-ride/queries/package-ride.city-world.input", "package-ride.city-world.input", "package-ride.city-world.output", 4, null, 200, OpPlugins.OperationAccess.Player, false),
             new OpPlugins.OperationDescriptor("getDailyBoard", OpPlugins.OperationKind.Query, OpPlugins.OperationMethod.Get, "/v1/plugins/package-ride/queries/package-ride.social-race.daily-board.input", "package-ride.social-race.daily-board.input", "package-ride.social-race.daily-board.output", 1, null, 200, OpPlugins.OperationAccess.Player, false),
             new OpPlugins.OperationDescriptor("getFleetGarage", OpPlugins.OperationKind.Query, OpPlugins.OperationMethod.Get, "/v1/plugins/package-ride/queries/package-ride.fleet-garage.get.input", "package-ride.fleet-garage.get.input", "package-ride.fleet-garage.get.output", 1, null, 200, OpPlugins.OperationAccess.Player, false),
+            new OpPlugins.OperationDescriptor("getGameRules", OpPlugins.OperationKind.Query, OpPlugins.OperationMethod.Get, "/v1/plugins/package-ride/queries/package-ride.game-rules.get.input", "package-ride.game-rules.get.input", "package-ride.game-rules.get.output", 1, null, 200, OpPlugins.OperationAccess.Player, false),
             new OpPlugins.OperationDescriptor("getLeaderboard", OpPlugins.OperationKind.Query, OpPlugins.OperationMethod.Get, "/v1/plugins/package-ride/queries/package-ride.social-race.leaderboard.input", "package-ride.social-race.leaderboard.input", "package-ride.social-race.leaderboard.output", 1, null, 200, OpPlugins.OperationAccess.Player, false),
             new OpPlugins.OperationDescriptor("getMissionBoard", OpPlugins.OperationKind.Query, OpPlugins.OperationMethod.Get, "/v1/plugins/package-ride/queries/package-ride.progression-missions.board.input", "package-ride.progression-missions.board.input", "package-ride.progression-missions.board.output", 1, null, 200, OpPlugins.OperationAccess.Player, false),
             new OpPlugins.OperationDescriptor("getRaceWager", OpPlugins.OperationKind.Query, OpPlugins.OperationMethod.Get, "/v1/plugins/package-ride/queries/package-ride.race-wager.query.input", "package-ride.race-wager.query.input", "package-ride.race-wager.query.output", 1, null, 200, OpPlugins.OperationAccess.Player, false),
@@ -173,6 +174,7 @@ namespace OpenPlay.PackageRide
             GetCityWorld = new TypedQuery<CityWorldQueryInput, CityWorld>(client, codec, "getCityWorld", false, (i, c) => i.ToJson(c), CityWorld.FromJson);
             GetDailyBoard = new TypedQuery<DailyBoardQueryInput, DailyBoard>(client, codec, "getDailyBoard", false, (i, c) => i.ToJson(c), DailyBoard.FromJson);
             GetFleetGarage = new TypedQuery<FleetGarageQueryInput, FleetGarageSnapshot>(client, codec, "getFleetGarage", false, (i, c) => i.ToJson(c), FleetGarageSnapshot.FromJson);
+            GetGameRules = new TypedQuery<GameRulesGetInput, GameRulesGet>(client, codec, "getGameRules", false, (i, c) => i.ToJson(c), GameRulesGet.FromJson);
             GetLeaderboard = new TypedQuery<LeaderboardQueryInput, Leaderboard>(client, codec, "getLeaderboard", false, (i, c) => i.ToJson(c), Leaderboard.FromJson);
             GetMissionBoard = new TypedQuery<MissionBoardQueryInput, MissionBoard>(client, codec, "getMissionBoard", false, (i, c) => i.ToJson(c), MissionBoard.FromJson);
             GetRaceWager = new TypedQuery<RaceWagerQueryInput, RaceWagerQueryOutput>(client, codec, "getRaceWager", false, (i, c) => i.ToJson(c), RaceWagerQueryOutput.FromJson);
@@ -205,12 +207,17 @@ namespace OpenPlay.PackageRide
         public TypedQuery<CityWorldQueryInput, CityWorld> GetCityWorld { get; }
 
         /// <summary>`getDailyBoard` (player) işlemi: /v1/plugins/package-ride/queries/package-ride.social-race.daily-board.input.</summary>
+        /// <remarks>Kullanımdan kalkıyor: 1.44.0 sürümünden beri (sunucu RFC 9745 <c>Deprecation</c> başlığı gönderir); yerine: core Leaderboard — Günlük kazanç.</remarks>
         public TypedQuery<DailyBoardQueryInput, DailyBoard> GetDailyBoard { get; }
 
         /// <summary>`getFleetGarage` (player) işlemi: /v1/plugins/package-ride/queries/package-ride.fleet-garage.get.input.</summary>
         public TypedQuery<FleetGarageQueryInput, FleetGarageSnapshot> GetFleetGarage { get; }
 
+        /// <summary>`getGameRules` (player) işlemi: /v1/plugins/package-ride/queries/package-ride.game-rules.get.input.</summary>
+        public TypedQuery<GameRulesGetInput, GameRulesGet> GetGameRules { get; }
+
         /// <summary>`getLeaderboard` (player) işlemi: /v1/plugins/package-ride/queries/package-ride.social-race.leaderboard.input.</summary>
+        /// <remarks>Kullanımdan kalkıyor: 1.44.0 sürümünden beri (sunucu RFC 9745 <c>Deprecation</c> başlığı gönderir); yerine: core Leaderboard — Günlük kazanç.</remarks>
         public TypedQuery<LeaderboardQueryInput, Leaderboard> GetLeaderboard { get; }
 
         /// <summary>`getMissionBoard` (player) işlemi: /v1/plugins/package-ride/queries/package-ride.progression-missions.board.input.</summary>
@@ -256,7 +263,7 @@ namespace OpenPlay.PackageRide
     }
 
     /// <summary>
-    /// package-ride tipli istemcisi (SPEC-0198 P28): komutlar, sorgular ve modüller tek giriş noktasından.
+    /// package-ride tipli istemcisi: komutlar, sorgular ve modüller tek giriş noktasından.
     /// </summary>
     public sealed class PackageRideClient
     {

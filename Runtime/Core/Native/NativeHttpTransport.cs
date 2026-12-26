@@ -14,11 +14,11 @@ namespace OpenPlay.Native
     /// <summary>
     /// <see cref="IHttpTransport"/>'un yerel (<c>HttpClient</c>) uygulaması: Android, Windows, macOS, iOS ve Linux oynatıcı (WebGL değil).
     ///
-    /// <para><b>Neden yazıldı:</b> yerel taşıma çerez oturumu taşımaz (spec §7 invariant 1); <c>Cookie</c>/<c>x-csrf-token</c> başlıklarını
+    /// <para><b>Neden yazıldı:</b> yerel taşıma çerez oturumu taşımaz; <c>Cookie</c>/<c>x-csrf-token</c> başlıklarını
     /// çekirdek elle koyar ve <c>Set-Cookie</c>'yi elle ayıklar. Bu yüzden işleyici <c>UseCookies = false</c> (çerez kavanozu yok, yanıttaki
     /// <c>Set-Cookie</c> sonraki isteğe kendiliğinden eklenmez), <c>UseProxy = false</c>, <c>AllowAutoRedirect = false</c> (yönlendirmeyi
-    /// çekirdek görür; ölçülmedi, P26) ve <c>GZip | Deflate</c> çözmeyle kurulur. <c>User-Agent</c> eklenmez; başlıklar çekirdeğin verdiği
-    /// gibi gider. Yanıtta çok değerli başlıklar (<c>Set-Cookie</c>) AYRI girdiler olarak görünür (DESIGN §12.82).</para>
+    /// çekirdek görür) ve <c>GZip | Deflate</c> çözmeyle kurulur. <c>User-Agent</c> eklenmez; başlıklar çekirdeğin verdiği
+    /// gibi gider. Yanıtta çok değerli başlıklar (<c>Set-Cookie</c>) AYRI girdiler olarak görünür.</para>
     ///
     /// <para><b>Hata eşlemesi:</b> çağıranın iptali <see cref="ErrorKind.Cancelled"/>, <see cref="HttpRequest.Timeout"/> dolması
     /// <see cref="ErrorKind.Timeout"/>, bağlantı/okuma hatası <see cref="ErrorKind.Network"/> olur; hata nesnesi URL, başlık ya da iç
@@ -28,7 +28,7 @@ namespace OpenPlay.Native
     {
         private readonly HttpClient _client;
 
-        /// <summary>Yerel taşımayı P26 ayarlarıyla oluşturur.</summary>
+        /// <summary>Creates the native transport with its fixed settings.</summary>
         public NativeHttpTransport()
         {
             var handler = new HttpClientHandler

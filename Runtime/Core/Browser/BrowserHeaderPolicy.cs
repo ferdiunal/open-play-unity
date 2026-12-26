@@ -5,10 +5,10 @@ using OpenPlay.Support;
 namespace OpenPlay.Browser
 {
     /// <summary>
-    /// Tarayıcının <c>XMLHttpRequest</c>/<c>fetch</c>'inde SDK'nın koyamayacağı başlık adları (SPEC-0198 P41, DESIGN §12.85).
+    /// Tarayıcının <c>XMLHttpRequest</c>/<c>fetch</c>'inde SDK'nın koyamayacağı başlık adları.
     ///
     /// <para><b>Neden yazıldı:</b> tarayıcı bu başlıkları kendisi koyar ya da koymaya izin vermez; sessizce düşürmek kimliğin/çerezin
-    /// gittiğini sanmaya yol açar (spec §7 <c>Browser</c> kipi invariantı). Bu yüzden yasak ad <see cref="ErrorKind.Configuration"/> hatasıdır,
+    /// gittiğini sanmaya yol açar. Bu yüzden yasak ad <see cref="ErrorKind.Configuration"/> hatasıdır,
     /// düşürülmez. Mantık Unity'siz olduğundan <c>dotnet test</c> ile sınanır; <c>UnityWebRequest</c> yapıştırıcısı bunu çağırır.</para>
     ///
     /// <para><b>Sözleşme:</b> karşılaştırma büyük/küçük harf duyarsızdır; <c>Sec-*</c> ve <c>Proxy-*</c> önek olarak yasaktır.</para>

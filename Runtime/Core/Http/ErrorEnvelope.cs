@@ -6,7 +6,7 @@ using OpenPlay.Transport;
 namespace OpenPlay.Http
 {
     /// <summary>
-    /// Sunucu hata yanıtından yalnız güvenli alanları (<c>code</c>, <c>reason</c>, <c>retryable</c>) okuyan zarf (SPEC-0198 §8.8, spec §7 invariant 9).
+    /// Sunucu hata yanıtından yalnız güvenli alanları (<c>code</c>, <c>reason</c>, <c>retryable</c>) okuyan zarf.
     ///
     /// <para><b>Neden yazıldı:</b> sunucu hataları ya düz metindir (<c>permission denied</c> gibi) ya da küçük bir JSON'dur
     /// (<c>account_banned</c>, <c>module_disabled</c>). Ham gövde ve <c>message</c> SDK dışına çıkmaz: yalnız makine kodu ve gerekçe okunur,

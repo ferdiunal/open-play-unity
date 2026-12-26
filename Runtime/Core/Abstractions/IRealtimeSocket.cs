@@ -7,7 +7,7 @@ namespace OpenPlay.Transport
     /// <summary>
     /// <see cref="IRealtimeSocket.ConnectAsync"/>'e verilen bağlantı isteği.
     ///
-    /// <para><b>Neden yazıldı:</b> yerel taşıma upgrade isteğine sabit <c>Origin</c> ve alt protokolü elle koyar (DESIGN §12.82);
+    /// <para><b>Neden yazıldı:</b> yerel taşıma upgrade isteğine sabit <c>Origin</c> ve alt protokolü elle koyar;
     /// ikisi de çekirdekte belirlenir ve taşımaya veri olarak iner.</para>
     /// </summary>
     public sealed class RealtimeConnectRequest

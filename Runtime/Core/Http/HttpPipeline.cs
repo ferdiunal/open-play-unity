@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using OpenPlay.Diagnostics;
 using OpenPlay.Json;
 using OpenPlay.Support;
 using OpenPlay.Transport;
@@ -11,7 +12,7 @@ using OpenPlay.Transport;
 namespace OpenPlay.Http
 {
     /// <summary>
-    /// SDK'nın tek REST boru hattı: başlıklar, zaman aşımı, yanıt sınırı ve hata eşlemesi (SPEC-0198 P25, DESIGN §12.82).
+    /// SDK'nın tek REST boru hattı: başlıklar, zaman aşımı, yanıt sınırı ve hata eşlemesi.
     ///
     /// <para><b>Neden yazıldı:</b> oturum, plugin ve gelecekteki her REST çağrısı aynı kurallardan geçmeli: <c>x-crx-env</c> + <c>Accept</c> + (varsa)
     /// <c>Authorization: Bearer</c>; <c>Origin</c>/<c>Referer</c>/<c>Sec-Fetch-*</c> asla; oturum ve yenileme çerezleri asla; CSRF korumalı
@@ -39,12 +40,15 @@ namespace OpenPlay.Http
         private readonly bool _browser;
         private readonly CancellationTokenSource _disposed = new CancellationTokenSource();
         private readonly CsrfLane _lane;
+        private readonly DiagnosticHub _diagnostics;
 
         /// <summary>Boru hattını doğrulanmış seçeneklerden kurar.</summary>
         /// <param name="options">Doğrulanmış seçenekler (<see cref="OpenPlayOptions.Validate"/> çağrılmış olmalı).</param>
         /// <param name="scheduler">Zaman kaynağı (zaman aşımı).</param>
         /// <param name="codec">JSON dikişi.</param>
-        internal HttpPipeline(OpenPlayOptions options, IScheduler scheduler, IJsonCodec codec)
+        /// <param name="defaultUserAgent">Oyun <c>User-Agent</c> vermediyse gönderilecek değer; <c>null</c> ise başlık yazılmaz (tarayıcı kipinde hiç yazılmaz).</param>
+        /// <param name="diagnostics">Tanı olaylarının alıcısı; <c>null</c> ise olay üretilmez.</param>
+        internal HttpPipeline(OpenPlayOptions options, IScheduler scheduler, IJsonCodec codec, string defaultUserAgent = null, DiagnosticHub diagnostics = null)
         {
             Guard.NotNull(options, nameof(options));
             _transport = Guard.NotNull(options.Transport, nameof(options.Transport)).Http;
@@ -54,16 +58,26 @@ namespace OpenPlay.Http
             _environment = options.EnvironmentId.ToString("D", CultureInfo.InvariantCulture).ToLowerInvariant();
             _defaultTimeout = TimeSpan.FromMilliseconds(options.TimeoutMs);
             _maxResponseBytes = options.MaxResponseBytes;
-            _userAgent = options.UserAgent;
+            _userAgent = options.UserAgent ?? defaultUserAgent;
+            _diagnostics = diagnostics ?? DiagnosticHub.Silent;
             _browser = options.Transport.CookieMode == CookieMode.Browser;
             _lane = new CsrfLane(this);
         }
 
         /// <summary>
         /// Tarayıcı kipi mi (<see cref="CookieMode.Browser"/>): <c>Cookie</c>, <c>Origin</c>, <c>Authorization</c>, <c>User-Agent</c> yazılmaz,
-        /// <c>Set-Cookie</c> okunmaz, CSRF çifti yalnız belirteçtir (SPEC-0198 P37).
+        /// <c>Set-Cookie</c> okunmaz, CSRF çifti yalnız belirteçtir.
         /// </summary>
         internal bool IsBrowser => _browser;
+
+        /// <summary>Zaman kaynağı (yeniden deneme beklemeleri de bunu kullanır).</summary>
+        internal IScheduler Scheduler => _scheduler;
+
+        /// <summary>JSON dikişi.</summary>
+        internal IJsonCodec Codec => _codec;
+
+        /// <summary>Tanı olaylarının alıcısı.</summary>
+        internal DiagnosticHub Diagnostics => _diagnostics;
 
         /// <summary>CSRF şeridi (mutasyonlar bunun üzerinden gider).</summary>
         internal CsrfLane Lane => _lane;
@@ -112,8 +126,28 @@ namespace OpenPlay.Http
             Guard.NotNull(spec, nameof(spec));
             if (_disposed.IsCancellationRequested) throw Disposed(spec);
             var request = BuildRequest(spec, cookie, token);
-            var response = await SendBoundedAsync(request, spec, cancellationToken);
+            var startedMs = _scheduler.NowMs;
+            HttpResponse response;
+            try
+            {
+                response = await SendBoundedAsync(request, spec, cancellationToken);
+            }
+            catch (OpenPlayException error)
+            {
+                _diagnostics.Request(spec.Method, spec.Path, null, _scheduler.NowMs - startedMs, spec.Attempt, DiagnosticHub.CodeOf(error));
+                throw;
+            }
+            var outcome = ReadOutcome(spec, response);
+            if (_diagnostics.Enabled)
+            {
+                _diagnostics.Request(spec.Method, spec.Path, response.Status, _scheduler.NowMs - startedMs, spec.Attempt, outcome.Failure?.Code);
+                if (response.GetHeader("Deprecation") != null) _diagnostics.Deprecated(spec.Method, spec.Path);
+            }
+            return outcome;
+        }
 
+        private HttpOutcome ReadOutcome(RequestSpec spec, HttpResponse response)
+        {
             var rotatedToken = ValidToken(response.GetHeader("x-csrf-token"));
             // Tarayıcı kipinde çerezi tarayıcı yönetir (HttpOnly/Set-Cookie sayfaya görünmez); SDK onu asla ayrıştırmaz.
             string rotatedCookie = null;

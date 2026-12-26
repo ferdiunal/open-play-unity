@@ -1,38 +1,37 @@
 namespace OpenPlay.Session
 {
     /// <summary>
-    /// Oyuncu oturumunun durum makinesi değerleri (SPEC-0198 §8.3; TS <c>SessionState.status</c> ile aynı dokuz durum).
+    /// The values of the player session state machine (the same nine states as the TypeScript <c>SessionState.status</c>).
     ///
-    /// <para><b>Neden yazıldı:</b> oyun arayüzü "giriş yapıldı mı, yenileniyor mu, yeniden giriş gerekli mi, banlı mı" ayrımını tek bir
-    /// enum'dan okur; metin karşılaştırması yoktur (AGENTS §11 karşılığı).</para>
+    /// <para>A game UI tells "signed in, refreshing, needs a new sign-in, banned" apart from this single enum; there is no text comparison.</para>
     /// </summary>
     public enum SessionStatus
     {
-        /// <summary>Oturum yok; <c>SignInGuestAsync</c>, e-posta girişi ya da <c>RestoreAsync</c> yapılabilir.</summary>
+        /// <summary>There is no session; call <c>SignInGuestAsync</c>, an email sign-in or <c>RestoreAsync</c>.</summary>
         SignedOut,
 
-        /// <summary>Bir giriş ya da geri yükleme çağrısı sürüyor.</summary>
+        /// <summary>A sign-in or restore call is in progress.</summary>
         Authenticating,
 
-        /// <summary>Oturum açık ve doğrulanmış; <see cref="SessionState.PlayerId"/> ve profil alanları doludur.</summary>
+        /// <summary>The session is open and verified; <see cref="SessionState.PlayerId"/> and the profile fields are set.</summary>
         Authenticated,
 
-        /// <summary>Yenileme belirteci ile oturum yenileniyor.</summary>
+        /// <summary>The session is being refreshed with the refresh token.</summary>
         Refreshing,
 
-        /// <summary>Oturum kayboldu ya da yenilenemedi; yeniden giriş (ya da <c>RestoreAsync</c>) gerekir.</summary>
+        /// <summary>The session was lost or could not be refreshed; sign in again (or call <c>RestoreAsync</c>).</summary>
         ReauthRequired,
 
-        /// <summary>Çıkış isteği sürüyor.</summary>
+        /// <summary>A sign-out request is in progress.</summary>
         SigningOut,
 
-        /// <summary>Çıkış isteğinin sonucu belirsiz; sunucu oturumu kapanmamış olabilir, <c>LogoutAsync</c> yeniden denenebilir.</summary>
+        /// <summary>The outcome of the sign-out is uncertain; the server session may still be open, and <c>LogoutAsync</c> may be retried.</summary>
         LogoutUncertain,
 
-        /// <summary>Hesap banlı (<c>account_banned</c>); terminaldir, yalnız <c>LogoutAsync</c> ile çıkılır.</summary>
+        /// <summary>The account is banned (<c>account_banned</c>); this is terminal and only <c>LogoutAsync</c> leaves it.</summary>
         Banned,
 
-        /// <summary>İstemci kapatıldı; hiçbir çağrı kabul edilmez.</summary>
+        /// <summary>The client was disposed; no call is accepted.</summary>
         Disposed,
     }
 }

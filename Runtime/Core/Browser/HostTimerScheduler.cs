@@ -5,10 +5,10 @@ using OpenPlay.Support;
 namespace OpenPlay.Browser
 {
     /// <summary>
-    /// Zamanı ve zamanlayıcıları ana makineden (<see cref="IHostTimers"/>) alan <see cref="IScheduler"/> (SPEC-0198 P39, DESIGN §12.86).
+    /// Zamanı ve zamanlayıcıları ana makineden (<see cref="IHostTimers"/>) alan <see cref="IScheduler"/>.
     ///
     /// <para><b>Neden yazıldı:</b> <see cref="PumpedScheduler"/> her karede pompalanır; gizli WebGL sekmesinde kare yoktur ve kalp atışı ile zaman
-    /// aşımları durur (TD-873). Bu sınıf her geri çağrı için TEK ana makine zamanlayıcısı (<c>setTimeout</c>) kurar; süre dolunca ana makine
+    /// aşımları durur. Bu sınıf her geri çağrı için TEK ana makine zamanlayıcısı (<c>setTimeout</c>) kurar; süre dolunca ana makine
     /// <see cref="Fire"/>'ı çağırır. Kare, <c>Update</c> ya da pompa gerekmez; mantık Unity'siz olduğundan <c>dotnet test</c> ile sınanır.</para>
     ///
     /// <para><b>Sözleşme:</b> bir geri çağrı en fazla bir kez çalışır; <c>Dispose</c> edilen zamanlayıcı ana makinede kaldırılır ve geç gelen

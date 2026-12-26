@@ -9,7 +9,7 @@ namespace OpenPlay.Support
     /// Gönderilen eylemleri kuyruğa alan, yalnız <see cref="Drain"/> anında çalıştıran <see cref="SynchronizationContext"/>.
     ///
     /// <para><b>Neden yazıldı:</b> SDK olayları (<c>OpenPlayOptions.EventContext</c>) ve zaman uyumsuz devamlar tüketicinin ana iş parçacığında
-    /// koşmalıdır; Unity'de bu kuyruğu <c>MainThreadPump</c> her karede boşaltır (spec §9 P22/P32). Mantık Unity'siz olduğundan
+    /// koşmalıdır; Unity'de bu kuyruğu <c>MainThreadPump</c> her karede boşaltır. Mantık Unity'siz olduğundan
     /// <c>dotnet test</c> ile sınanır.</para>
     ///
     /// <para><b>Sözleşme:</b> <see cref="Post"/> iş parçacığı güvenlidir ve hiçbir şeyi hemen koşturmaz; <see cref="Drain"/> eylemleri

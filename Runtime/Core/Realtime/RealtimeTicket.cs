@@ -4,7 +4,7 @@ namespace OpenPlay.Realtime
     /// Tek kullanımlık WebSocket bileti (<c>POST /v1/realtime/tickets</c> yanıtı).
     ///
     /// <para><b>Neden yazıldı:</b> bilet bir sırdır; <c>string</c> olarak durum nesnelerinde dolaşırsa <c>ToString()</c> ve hata ayıklayıcıya sızar
-    /// (spec §7 invariant 9). <see cref="ToString"/> sabit metin döner; değer yalnız <see cref="Reveal"/> ile, <c>Authenticate</c> çerçevesi
+    ///. <see cref="ToString"/> sabit metin döner; değer yalnız <see cref="Reveal"/> ile, <c>Authenticate</c> çerçevesi
     /// yazılırken okunur ve hiçbir hata/durum nesnesine girmez.</para>
     /// </summary>
     internal sealed class RealtimeTicket

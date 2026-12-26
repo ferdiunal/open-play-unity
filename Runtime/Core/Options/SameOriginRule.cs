@@ -3,9 +3,9 @@ using System;
 namespace OpenPlay
 {
     /// <summary>
-    /// Tarayıcı kipinde sayfa kökeni ile API kökeninin aynı olup olmadığını söyleyen kural (SPEC-0198 P38, DESIGN §12.85).
+    /// Tarayıcı kipinde sayfa kökeni ile API kökeninin aynı olup olmadığını söyleyen kural.
     ///
-    /// <para><b>Neden yazıldı:</b> sunucuda CORS yoktur (TD-861); çapraz origin istek tarayıcıda sessizce başarısız olur. Bu yüzden
+    /// <para><b>Neden yazıldı:</b> sunucuda CORS yoktur; çapraz origin istek tarayıcıda sessizce başarısız olur. Bu yüzden
     /// yapılandırma hatası <see cref="OpenPlayOptions.Validate"/> anında yüksek sesle verilir. Karşılaştırma şema + küçük harf ana makine +
     /// varsayılan olmayan portadır; yol, sorgu ve parça yok sayılır.</para>
     /// </summary>

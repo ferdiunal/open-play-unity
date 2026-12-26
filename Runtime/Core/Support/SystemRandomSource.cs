@@ -7,7 +7,7 @@ namespace OpenPlay.Support
     /// Kriptografik güvenli <see cref="IRandomSource"/> (varsayılan).
     ///
     /// <para><b>Neden yazıldı:</b> <c>Idempotency-Key</c>, misafir bootstrap sırrı ve <c>requestId</c> tahmin edilemez olmalıdır; sınamalar
-    /// belirlenebilir bir kaynak verir, üretimde bu sınıf kullanılır (spec §8.2, P30). <c>System.Random</c> kullanılmaz.</para>
+    /// belirlenebilir bir kaynak verir, üretimde bu sınıf kullanılır. <c>System.Random</c> kullanılmaz.</para>
     /// </summary>
     internal sealed class SystemRandomSource : IRandomSource
     {

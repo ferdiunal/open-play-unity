@@ -8,7 +8,7 @@ using System.Globalization;
 namespace OpenPlay.PackageRide
 {
     /// <summary>
-    /// Üretilmiş package-ride modellerinin ortak tel arayüzü (SPEC-0198 P28).
+    /// Üretilmiş package-ride modellerinin ortak tel arayüzü.
     /// Neden var: ilişkili tipler (sınıf ve birleşim) tek yoldan JSON'a çevrilsin ve boş değer yazılamasın.
     /// </summary>
     public interface IPackageRideModel

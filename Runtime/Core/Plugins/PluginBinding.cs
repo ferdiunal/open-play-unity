@@ -4,9 +4,9 @@ using System.Collections.Generic;
 namespace OpenPlay.Plugins
 {
     /// <summary>
-    /// Bir eklentiye bağlama: pin + işlem listesi + modül listesi (SPEC-0198 P27; TS <c>PluginBinding</c>).
+    /// Bir eklentiye bağlama: pin + işlem listesi + modül listesi (TS <c>PluginBinding</c>).
     ///
-    /// <para><b>Neden yazıldı:</b> üretilmiş package-ride bağlaması (Görev 14) ve elle yazılmış bağlamalar aynı veri biçimini kullanır;
+    /// <para><b>Neden yazıldı:</b> üretilmiş package-ride bağlaması ve elle yazılmış bağlamalar aynı veri biçimini kullanır;
     /// <see cref="PluginClient"/> yalnız bu nesneyi bilir. Nesne değişmezdir; işlem adları benzersiz olmalıdır.</para>
     /// </summary>
     public sealed class PluginBinding

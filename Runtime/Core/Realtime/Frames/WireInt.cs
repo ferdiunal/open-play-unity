@@ -4,10 +4,10 @@ using OpenPlay.Json;
 namespace OpenPlay.Realtime
 {
     /// <summary>
-    /// Realtime tel sayaçları: negatif olmayan <c>int64</c>'ün KANONİK ondalık metni (SPEC-0198 P29; Rust <c>WireInt64</c>, TS <c>asWireCounter</c> portu).
+    /// Realtime tel sayaçları: negatif olmayan <c>int64</c>'ün KANONİK ondalık metni (Rust <c>WireInt64</c>).
     ///
     /// <para><b>Neden yazıldı:</b> sayaçlar (<c>sessionEpoch</c>, <c>inputSeq</c>, <c>revision</c>, <c>authorityGeneration</c> ...) JSON sayısı değil
-    /// DİZGE olarak taşınır; 2^53 + 1 ve <c>long.MaxValue</c> <c>double</c>'dan geçmez (spec §7 invariant 5). Kanonik biçim: boş değil, yalnız
+    /// DİZGE olarak taşınır; 2^53 + 1 ve <c>long.MaxValue</c> <c>double</c>'dan geçmez. Kanonik biçim: boş değil, yalnız
     /// <c>0-9</c>, tek <c>0</c> dışında baştaki sıfır yok, <c>long.MaxValue</c>'yu aşmaz, işaret/boşluk yok.</para>
     /// </summary>
     internal static class WireInt

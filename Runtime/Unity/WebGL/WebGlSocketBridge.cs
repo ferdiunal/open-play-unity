@@ -8,7 +8,7 @@ using OpenPlay.Browser;
 namespace OpenPlay.Unity.WebGL
 {
     /// <summary>
-    /// <see cref="IWebSocketBridge"/>'in WebGL uygulaması: <c>OpenPlayWebGl.jslib</c>'e <c>DllImport("__Internal")</c> ve statik geri çağrılar (SPEC-0198 P40).
+    /// <see cref="IWebSocketBridge"/>'in WebGL uygulaması: <c>OpenPlayWebGl.jslib</c>'e <c>DllImport("__Internal")</c> ve statik geri çağrılar.
     ///
     /// <para><b>Neden yazıldı:</b> WebGL'de <c>System.Net.WebSockets</c> çalışmaz; soket tarayıcının kendi <c>WebSocket</c>'indedir. Soket mantığı
     /// (kuyruk, sınır, kapanış) Unity'siz <see cref="BridgedRealtimeSocket"/>'tedir; bu sınıf yalnız çağrıları iletir ve JS olaylarını C# olaylarına

@@ -8,9 +8,9 @@ namespace OpenPlay.Support
     /// <summary>
     /// Dışarıdan pompalanan <see cref="IScheduler"/>: zaman yalnız <see cref="Pump"/> çağrısıyla ilerler.
     ///
-    /// <para><b>Neden yazıldı:</b> WebGL'de <c>System.Threading.Timer</c> ve iş parçacığı havuzu yoktur (spec §9 P12); Unity'de zamanlayıcının
+    /// <para><b>Neden yazıldı:</b> WebGL'de <c>System.Threading.Timer</c> ve iş parçacığı havuzu yoktur; Unity'de zamanlayıcının
     /// tek güvenilir kalp atışı ana döngüdür. <c>OpenPlay.Unity.MainThreadPump</c> her karede <c>Pump(NowMs)</c> çağırır; mantık Unity'siz
-    /// olduğundan <c>dotnet test</c> ile sınanır (P32).</para>
+    /// olduğundan <c>dotnet test</c> ile sınanır.</para>
     ///
     /// <para><b>Sözleşme:</b> <see cref="NowMs"/> monotondur (geri giden <see cref="Pump"/> değeri yok sayılır, hiçbir geri çağrı erken ateşlenmez).
     /// Geri çağrılar (vade zamanı, sonra ekleme sırası) sırasıyla yalnız <see cref="Pump"/> çağıranın iş parçacığında koşar. Pompa sırasında

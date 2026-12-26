@@ -3,10 +3,10 @@ using System;
 namespace OpenPlay.Support
 {
     /// <summary>
-    /// Çekirdeğin tek zaman kaynağı ve zamanlayıcısı.
+    /// The core's single clock and timer source.
     ///
-    /// <para><b>Neden yazıldı:</b> WebGL'de <c>Task.Delay</c>, <c>System.Threading.Timer</c> ve iş parçacığı havuzu çalışmaz
-    /// (spec §9 P12, DESIGN §12.81); beklemeler ve zaman aşımları bu arayüzle Unity ana döngüsüne (ya da testte sanal saate) bağlanır.</para>
+    /// <para><b>Neden yazıldı:</b> WebGL'de <c>Task.Delay</c>, <c>System.Threading.Timer</c> ve iş parçacığı havuzu çalışmaz;
+    /// beklemeler ve zaman aşımları bu arayüzle Unity ana döngüsüne (ya da testte sanal saate) bağlanır.</para>
     ///
     /// <para><b>Sözleşme:</b> <see cref="NowMs"/> monotondur (milisaniye; duvar saati değil); geri çağrılar <see cref="Schedule"/>'ı çağıran
     /// bağlamda değil zamanlayıcının kendi döngüsünde (Unity'de ana iş parçacığı) çalışır; döndürülen tutamak <c>Dispose</c> edilirse

@@ -7,7 +7,7 @@ namespace OpenPlay.Support
     /// <summary>
     /// <see cref="IScheduler"/> üzerine zaman uyumsuz bekleme.
     ///
-    /// <para><b>Neden yazıldı:</b> <c>Task.Delay</c> yasaktır (WebGL'de tamamlanmaz); çekirdekteki her bekleme bu yoldan geçer (DESIGN §12.81).</para>
+    /// <para><b>Neden yazıldı:</b> <c>Task.Delay</c> yasaktır (WebGL'de tamamlanmaz); çekirdekteki her bekleme bu yoldan geçer.</para>
     /// </summary>
     public static class SchedulerExtensions
     {

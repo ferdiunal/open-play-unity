@@ -10,7 +10,7 @@ using UnityEngine.Networking;
 namespace OpenPlay.Unity.WebGL
 {
     /// <summary>
-    /// <see cref="IHttpTransport"/>'un WebGL uygulaması: tarayıcının <c>XMLHttpRequest</c>'i üzerinden <c>UnityWebRequest</c> (SPEC-0198 P41, DESIGN §12.85).
+    /// <see cref="IHttpTransport"/>'un WebGL uygulaması: tarayıcının <c>XMLHttpRequest</c>'i üzerinden <c>UnityWebRequest</c>.
     ///
     /// <para><b>Neden yazıldı:</b> WebGL'de <c>System.Net.Http</c> çalışmaz ve çerez kavanozu, <c>Origin</c> ile <c>User-Agent</c> tarayıcıdadır
     /// (<see cref="CookieMode.Browser"/>). Bu sınıf yalnız ince yapıştırıcıdır: yasaklı başlık denetimi (<see cref="BrowserHeaderPolicy"/>) ve
@@ -27,7 +27,7 @@ namespace OpenPlay.Unity.WebGL
         /// <summary>
         /// İsteği tarayıcının ağ yığınıyla gönderir.
         ///
-        /// **Neden yazıldı:** WebGL taşıması budur (P41).
+        /// **Neden yazıldı:** WebGL taşıması budur.
         /// # Parametreler
         /// - <paramref name="request"/> — <see cref="HttpRequest"/>; başlıkları <see cref="BrowserHeaderPolicy"/>'den geçer
         /// - <paramref name="cancellationToken"/> — çağıranın iptali; <c>UnityWebRequest.Abort()</c> çağırır

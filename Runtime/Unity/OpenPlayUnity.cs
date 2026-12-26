@@ -18,7 +18,7 @@ namespace OpenPlay.Unity
     /// <c>noEngineReferences</c>); Unity geliştiricisi tek satırla <c>OpenPlayClient.Create(OpenPlayUnity.Options(url, envId))</c>
     /// diyebilsin diye bu sınıf ana iş parçacığı pompasını, <c>PlayerPrefs</c> deposunu ve yerel taşımayı seçer.
     /// WebGL oynatıcısında (<c>UNITY_WEBGL &amp;&amp; !UNITY_EDITOR</c>) tarayıcı kümesi seçilir: <c>UnityWebRequest</c> taşıması, jslib WebSocket
-    /// köprüsü, <c>setTimeout</c> tabanlı zamanlayıcı ve <see cref="CookieMode.Browser"/> (SPEC-0198 P42); Editor'de WebGL hedefi seçili olsa
+    /// köprüsü, <c>setTimeout</c> tabanlı zamanlayıcı ve <see cref="CookieMode.Browser"/>; Editor'de WebGL hedefi seçili olsa
     /// bile yerel küme döner (oynat moduna giren geliştirici SDK'yı kullanabilsin).</para>
     /// </summary>
     public static class OpenPlayUnity

@@ -11,7 +11,7 @@ namespace OpenPlay.Unity
     /// <para><b>Neden yazıldı:</b> oturum geri yükleme için sürümler arası kalıcı bir depo gerekir; <c>PlayerPrefs</c> her
     /// Unity hedefinde vardır ve geliştirme/masaüstü için yeter. Değerler düz metin olarak diske yazılır (Windows kayıt
     /// defteri, macOS plist, Linux <c>prefs</c> dosyası); işletim sistemi anahtar zinciri ya da şifreleme YOKTUR. Üretimde
-    /// hassas oturum belirteci için platformun güvenli deposu (Keychain/Keystore) gereklidir (TD-890); bu sınıf adı ve
+    /// hassas oturum belirteci için platformun güvenli deposu (Keychain/Keystore) gereklidir; bu sınıf adı ve
     /// belgesiyle bunu bilerek açıkça söyler.</para>
     /// <para>Anahtarlar <see cref="KeyPrefix"/> ile öneklenir (<c>openplay.</c>): oyunun kendi <c>PlayerPrefs</c> anahtarlarıyla çakışmaz.</para>
     /// </summary>

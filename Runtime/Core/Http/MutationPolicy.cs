@@ -3,7 +3,7 @@ using System;
 namespace OpenPlay.Http
 {
     /// <summary>
-    /// Bir CSRF'li mutasyonun şerit davranışı (TS <c>MutationPolicy</c> portu; SPEC-0198 P25).
+    /// Bir CSRF'li mutasyonun şerit davranışı.
     ///
     /// <para><b>Neden yazıldı:</b> kimlik uçları (misafir, e-posta, parola) yanlış parola 403'ünü CSRF reddi sanıp ikinci kez
     /// göndermemeli; parola değişikliği ise yanıtı kilit bırakılmadan işlemelidir. Bu farklar çağrı başına seçenekle taşınır;

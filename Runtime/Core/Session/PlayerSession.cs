@@ -9,14 +9,14 @@ using OpenPlay.Support;
 namespace OpenPlay.Session
 {
     /// <summary>
-    /// Oyuncu oturumu: misafir girişi, geri yükleme, yenileme, çıkış ve durum makinesi (SPEC-0198 §8.3, P24, DESIGN §12.82; TS <c>PlayerClientImpl</c> portu).
+    /// The player session: guest and email sign-in, restore, refresh, sign-out and the session state machine.
     ///
-    /// <para><b>Neden yazıldı:</b> yerel (Bearer-first) istemci çerez oturumu taşımaz: giriş yanıtının gövdesindeki <c>session_token</c> yalnız bellekte
-    /// durur ve <c>Authorization: Bearer</c> ile gider, <c>refresh_token</c> <see cref="ISecretStore"/>'da saklanır; <c>access_token</c> kullanılmaz.
-    /// Oturum durumu tek yerden yönetilir: kapsam üretimi (generation) ve auth deneme sayacı eski işlemleri <see cref="ErrorKind.ScopeChanged"/> ile çitler,
-    /// yenileme tek uçuşludur ve yanıt kaybında kör tekrar yapılmaz (eski yenileme belirteci ikinci kez gönderilmez).</para>
-    /// <para><b>Sır güvenliği:</b> oturum ve yenileme belirteçleri, bootstrap sırrı ve parola hiçbir durum nesnesine, istisnaya, <c>ToString()</c>'e
-    /// girmez. Durum olayları (<see cref="StateChanged"/>) <see cref="OpenPlayOptions.EventContext"/> üzerinde tetiklenir; dinleyici hatası oturumu öldürmez.</para>
+    /// <para>A native (Bearer-first) client does not carry a cookie session: the <c>session_token</c> from the sign-in response lives in memory only
+    /// and is sent as <c>Authorization: Bearer</c>; the <c>refresh_token</c> is kept in the <see cref="ISecretStore"/>. Session state is managed in one place:
+    /// a scope generation and an authentication attempt counter fence stale operations with <see cref="ErrorKind.ScopeChanged"/>, refresh is single-flight,
+    /// and after a lost response the old refresh token is never sent a second time.</para>
+    /// <para>Session and refresh tokens, the bootstrap secret and passwords never appear in a state object, an exception or <c>ToString()</c>.
+    /// State events (<see cref="StateChanged"/>) are raised on <see cref="OpenPlayOptions.EventContext"/>; a failing listener does not kill the session.</para>
     /// </summary>
     public sealed class PlayerSession
     {
@@ -29,10 +29,12 @@ namespace OpenPlay.Session
         private const string OpSignIn = "sign_in_email";
         private const string OpUpgrade = "upgrade_guest";
         private const string OpChangePassword = "change_password";
+        private const string OpDeleteAccount = "delete_account";
         private const string OpForgotPassword = "request_password_reset";
         private const string OpResetPassword = "reset_password";
         private const string OpRename = "rename";
         internal const string CurrentPasswordRejected = "current_password_rejected";
+        internal const string RecentSignInRequired = "recent_sign_in_required";
         internal const string ResetTokenRejected = "reset_token_rejected";
 
         private readonly object _gate = new object();
@@ -67,29 +69,29 @@ namespace OpenPlay.Session
             _codec = Guard.NotNull(codec, nameof(codec));
             _events = events;
             var origin = NativeOriginRule.Derive(options.BaseUrl);
-            _guestVault = new SecretVault(Guard.NotNull(store, nameof(store)), Guard.NotNull(scheduler, nameof(scheduler)), GuestBootstrap.GuestKey(origin, options.EnvironmentId), GuestBootstrap.IsValid);
-            _refreshVault = new SecretVault(store, scheduler, GuestBootstrap.RefreshKey(origin, options.EnvironmentId), AuthWire.IsSafeToken);
+            _guestVault = new SecretVault(Guard.NotNull(store, nameof(store)), Guard.NotNull(scheduler, nameof(scheduler)), GuestBootstrap.GuestKey(origin, options.EnvironmentId, options.Profile), GuestBootstrap.IsValid);
+            _refreshVault = new SecretVault(store, scheduler, GuestBootstrap.RefreshKey(origin, options.EnvironmentId, options.Profile), AuthWire.IsSafeToken);
             _state = new SessionState(SessionStatus.SignedOut, options.EnvironmentId, 0);
         }
 
-        /// <summary>Şu anki oturum durumu (sırsız anlık görüntü).</summary>
+        /// <summary>The current session state (a snapshot without secrets).</summary>
         public SessionState State
         {
             get { lock (_gate) return _state; }
         }
 
         /// <summary>
-        /// Durum her değiştiğinde tetiklenir (aynı değere yeniden yazım da bildirilir). Dinleyiciler <see cref="OpenPlayOptions.EventContext"/>
-        /// üzerinde çağrılır (yoksa satır içi); bir dinleyicinin istisnası yutulur ve oturum sahibini öldürmez.
+        /// Raised whenever the state changes (writing the same value again is also reported). Listeners run on <see cref="OpenPlayOptions.EventContext"/>
+        /// (inline when there is none); an exception thrown by a listener is swallowed and does not kill the session.
         /// </summary>
         public event Action<SessionState> StateChanged;
 
         /// <summary>
-        /// Kayıtlı oturumu geri yükler; <b>misafir YARATMAZ</b>.
+        /// Restores the stored session; it <b>never creates a guest</b>.
         /// </summary>
-        /// <param name="cancellationToken">İptal.</param>
-        /// <returns>Sonuç durum: <see cref="SessionStatus.Authenticated"/> ya da saklı oturum yoksa/reddedildiyse <see cref="SessionStatus.SignedOut"/>.</returns>
-        /// <exception cref="OpenPlayException">Ağ/sözleşme hatası (durum <see cref="SessionStatus.ReauthRequired"/>); banlı hesap (<c>account_banned</c>, durum <see cref="SessionStatus.Banned"/>); <see cref="ErrorKind.ScopeChanged"/>/<see cref="ErrorKind.Disposed"/>.</exception>
+        /// <param name="cancellationToken">Cancellation.</param>
+        /// <returns>The resulting state: <see cref="SessionStatus.Authenticated"/>, or <see cref="SessionStatus.SignedOut"/> when there is no stored session or it was rejected.</returns>
+        /// <exception cref="OpenPlayException">A network or contract failure (state <see cref="SessionStatus.ReauthRequired"/>); a banned account (<c>account_banned</c>, state <see cref="SessionStatus.Banned"/>); <see cref="ErrorKind.ScopeChanged"/> or <see cref="ErrorKind.Disposed"/>.</exception>
         public async Task<SessionState> RestoreAsync(CancellationToken cancellationToken = default)
         {
             AssertAlive();
@@ -146,14 +148,14 @@ namespace OpenPlay.Session
         }
 
         /// <summary>
-        /// Misafir olarak giriş yapar: 32 baytlık bootstrap sırrı ÖNCE depoya yazılır, sonra
-        /// <c>POST /v1/auth/sign-in/guest</c> ile gönderilir (kayıp yanıt aynı misafire döner).
+        /// Signs in as a guest: a 32-byte bootstrap secret is written to the store FIRST and then sent with
+        /// <c>POST /v1/auth/sign-in/guest</c> (after a lost response the same guest comes back).
         /// </summary>
-        /// <param name="cancellationToken">İptal.</param>
-        /// <returns>Açılan oturumun durumu (<see cref="SessionStatus.Authenticated"/>).</returns>
+        /// <param name="cancellationToken">Cancellation.</param>
+        /// <returns>The state of the opened session (<see cref="SessionStatus.Authenticated"/>).</returns>
         /// <exception cref="OpenPlayException">
-        /// <see cref="ErrorKind.Configuration"/> (CSPRNG yok; durum değişmez), <see cref="ErrorKind.Auth"/> (<c>account_banned</c>: durum Banned, sır korunur),
-        /// <see cref="ErrorKind.UnknownOutcome"/> (yanıt kaybı; sır korunur, sonraki çağrı aynı misafire döner), <see cref="ErrorKind.ScopeChanged"/>/<see cref="ErrorKind.Disposed"/>.
+        /// <see cref="ErrorKind.Configuration"/> (no secure random source; the state is unchanged), <see cref="ErrorKind.Auth"/> (<c>account_banned</c>: state Banned, the secret is kept),
+        /// <see cref="ErrorKind.UnknownOutcome"/> (a lost reply; the secret is kept and the next call returns the same guest), <see cref="ErrorKind.ScopeChanged"/> or <see cref="ErrorKind.Disposed"/>.
         /// </exception>
         public async Task<SessionState> SignInGuestAsync(CancellationToken cancellationToken = default)
         {
@@ -184,14 +186,14 @@ namespace OpenPlay.Session
         }
 
         /// <summary>
-        /// Oturumu yenileme belirteciyle yeniler (<c>POST /v1/auth/refresh</c>); tek uçuşludur (eşzamanlı çağrılar aynı isteği paylaşır).
-        /// Yanıt kaybında eski belirteç ikinci kez GÖNDERİLMEZ.
+        /// Refreshes the session with the refresh token (<c>POST /v1/auth/refresh</c>); single-flight (concurrent calls share the same request).
+        /// After a lost response the old token is NOT sent a second time.
         /// </summary>
-        /// <param name="cancellationToken">İptal (uçuşu başlatan çağrının iptali uçuşa uygulanır).</param>
-        /// <returns>Yenilenmiş oturumun durumu.</returns>
+        /// <param name="cancellationToken">Cancellation (cancelling the call that started the flight applies to the flight).</param>
+        /// <returns>The state of the refreshed session.</returns>
         /// <exception cref="OpenPlayException">
-        /// <see cref="ErrorKind.Auth"/> (belirteç yok/reddedildi/yanıt kayboldu; durum <see cref="SessionStatus.ReauthRequired"/>; <c>account_banned</c> ise durum Banned),
-        /// <see cref="ErrorKind.ScopeChanged"/>/<see cref="ErrorKind.Disposed"/>.
+        /// <see cref="ErrorKind.Auth"/> (no token, the token was rejected, or the reply was lost; state <see cref="SessionStatus.ReauthRequired"/>; for <c>account_banned</c> the state is Banned),
+        /// <see cref="ErrorKind.ScopeChanged"/> or <see cref="ErrorKind.Disposed"/>.
         /// </exception>
         public Task<SessionState> RefreshAsync(CancellationToken cancellationToken = default)
         {
@@ -199,13 +201,13 @@ namespace OpenPlay.Session
         }
 
         /// <summary>
-        /// Oturumu kapatır ve yerel belirteçleri siler (<c>POST /v1/auth/logout</c>).
+        /// Signs out and deletes the local tokens (<c>POST /v1/auth/logout</c>).
         /// </summary>
-        /// <param name="cancellationToken">İptal.</param>
-        /// <returns>Sonuç durum: <see cref="SessionStatus.SignedOut"/>.</returns>
+        /// <param name="cancellationToken">Cancellation.</param>
+        /// <returns>The resulting state: <see cref="SessionStatus.SignedOut"/>.</returns>
         /// <exception cref="OpenPlayException">
-        /// Sunucu cevabı belirsizse (ağ, 5xx, belirsiz 403) <see cref="ErrorKind.UnknownOutcome"/> ve durum <see cref="SessionStatus.LogoutUncertain"/>
-        /// (yenileme belirteci ve misafir sırrı korunur, <c>LogoutAsync</c> yeniden denenebilir); 401 oturumun sunucuda zaten olmadığını gösterir ve çıkış tamamdır.
+        /// When the server's answer is uncertain (network, 5xx, ambiguous 403) <see cref="ErrorKind.UnknownOutcome"/> and the state is <see cref="SessionStatus.LogoutUncertain"/>
+        /// (the refresh token and the guest secret are kept and <c>LogoutAsync</c> may be retried); a 401 means the session is already gone on the server and the sign-out is complete.
         /// </exception>
         public async Task<SessionState> LogoutAsync(CancellationToken cancellationToken = default)
         {
@@ -257,10 +259,10 @@ namespace OpenPlay.Session
         }
 
         /// <summary>
-        /// Oturumu kapatır: bekleyen işlemler <see cref="ErrorKind.Disposed"/> ile biter, belirteç bellekten atılır. İkinci çağrı zararsızdır.
-        /// Kalıcı belirteçler (yenileme, misafir sırrı) SİLİNMEZ; bir sonraki açılışta <see cref="RestoreAsync"/> kullanır.
+        /// Closes the session object: pending operations end with <see cref="ErrorKind.Disposed"/> and the token is dropped from memory. A second call is harmless.
+        /// Persistent secrets (the refresh token and the guest secret) are NOT deleted; the next start uses <see cref="RestoreAsync"/>.
         /// </summary>
-        /// <returns>Tamamlanmış görev.</returns>
+        /// <returns>A completed task.</returns>
         public ValueTask DisposeAsync()
         {
             if (Interlocked.Exchange(ref _disposed, 1) == 1) return default;
@@ -276,15 +278,15 @@ namespace OpenPlay.Session
         }
 
         /// <summary>
-        /// E-posta ve parola ile kayıt olur ve oturum açar (<c>POST /v1/auth/sign-up/email</c>; magic link YOKTUR).
+        /// Signs up with email and password and opens a session (<c>POST /v1/auth/sign-up/email</c>; there is no magic link).
         /// </summary>
-        /// <param name="input">E-posta (3..320), parola (1..1024), görünen ad (1..256); C0/DEL yok. Politika sunucudadır.</param>
-        /// <param name="cancellationToken">İptal.</param>
-        /// <returns>Açılan oturumun durumu. Başarıda saklı misafir sırrı silinir.</returns>
+        /// <param name="input">Email (3..320), password (1..1024) and display name (1..256); no C0 or DEL characters. The policy is enforced by the server.</param>
+        /// <param name="cancellationToken">Cancellation.</param>
+        /// <returns>The state of the opened session. On success the stored guest secret is deleted.</returns>
         /// <exception cref="OpenPlayException">
-        /// Her hata <c>Operation = sign_up_email</c> taşır; parola ve ham sunucu metni taşınmaz. <see cref="ErrorKind.Contract"/> girdi sınırı (istek yok);
-        /// <see cref="ErrorKind.Auth"/> 401/403 (durum SignedOut; <c>account_banned</c> ise Banned); <see cref="ErrorKind.Http"/> 400/409/429 ve diğer retler;
-        /// <see cref="ErrorKind.UnknownOutcome"/> yanıt kaybı; <see cref="ErrorKind.ScopeChanged"/>/<see cref="ErrorKind.Disposed"/>.
+        /// Every error carries <c>Operation = sign_up_email</c>; the password and raw server text are never carried. <see cref="ErrorKind.Contract"/> for an input limit (no request is sent);
+        /// <see cref="ErrorKind.Auth"/> for 401/403 (state SignedOut; Banned for <c>account_banned</c>); <see cref="ErrorKind.Http"/> for 400/409/429 and other rejections;
+        /// <see cref="ErrorKind.UnknownOutcome"/> for a lost reply; <see cref="ErrorKind.ScopeChanged"/> or <see cref="ErrorKind.Disposed"/>.
         /// </exception>
         public async Task<SessionState> SignUpEmailAsync(SignUpEmailInput input, CancellationToken cancellationToken = default)
         {
@@ -300,13 +302,13 @@ namespace OpenPlay.Session
         }
 
         /// <summary>
-        /// E-posta ve parola ile giriş yapar (<c>POST /v1/auth/sign-in/email</c>). Yanlış parola 403'ü yeniden GÖNDERİLMEZ (sunucu sınırı yarıya inmez)
-        /// ve ret nedeni sızdırılmaz.
+        /// Signs in with email and password (<c>POST /v1/auth/sign-in/email</c>). A wrong-password 403 is NOT resent (so the server's limit is not halved)
+        /// and the reason for the rejection is not leaked.
         /// </summary>
-        /// <param name="input">E-posta ve parola.</param>
-        /// <param name="cancellationToken">İptal.</param>
-        /// <returns>Açılan oturumun durumu. Başarıda saklı misafir sırrı silinir.</returns>
-        /// <exception cref="OpenPlayException">Hatalar <see cref="SignUpEmailAsync"/> ile aynı kurallarla, <c>Operation = sign_in_email</c>.</exception>
+        /// <param name="input">Email and password.</param>
+        /// <param name="cancellationToken">Cancellation.</param>
+        /// <returns>The state of the opened session. On success the stored guest secret is deleted.</returns>
+        /// <exception cref="OpenPlayException">Errors follow the same rules as <see cref="SignUpEmailAsync"/>, with <c>Operation = sign_in_email</c>.</exception>
         public async Task<SessionState> SignInEmailAsync(SignInEmailInput input, CancellationToken cancellationToken = default)
         {
             AssertAlive();
@@ -320,14 +322,14 @@ namespace OpenPlay.Session
         }
 
         /// <summary>
-        /// Açık misafir oturumunu AYNI oyuncu kimliğinde e-posta hesabına terfi ettirir (<c>POST /v1/auth/guest/upgrade/email</c>).
+        /// Upgrades the open guest session to an email account on the SAME player id (<c>POST /v1/auth/guest/upgrade/email</c>).
         /// </summary>
-        /// <param name="input">E-posta, parola, görünen ad.</param>
-        /// <param name="cancellationToken">İptal.</param>
-        /// <returns>Yedek oturumun durumu (<see cref="SessionState.IsGuest"/> <c>false</c>); misafir yeteneği (saklı sır) silinir.</returns>
+        /// <param name="input">Email, password and display name.</param>
+        /// <param name="cancellationToken">Cancellation.</param>
+        /// <returns>The state of the replacement session (<see cref="SessionState.IsGuest"/> is <c>false</c>); the guest capability (the stored secret) is deleted.</returns>
         /// <exception cref="OpenPlayException">
-        /// Oturum açık değilse <see cref="ErrorKind.Auth"/> (istek yok). Kesin ret (4xx) oturumu KORUR; 5xx/yanıt kaybında oturum bir kez yoklanır, terfi görünmüyorsa
-        /// <see cref="ErrorKind.UnknownOutcome"/>. Diğer hatalar <see cref="SignUpEmailAsync"/> gibi, <c>Operation = upgrade_guest</c>.
+        /// <see cref="ErrorKind.Auth"/> when no session is open (no request is sent). A definite rejection (4xx) KEEPS the session; after a 5xx or a lost reply the session is probed once and, if the upgrade is not visible,
+        /// <see cref="ErrorKind.UnknownOutcome"/> is thrown. Other errors behave like <see cref="SignUpEmailAsync"/>, with <c>Operation = upgrade_guest</c>.
         /// </exception>
         public async Task<SessionState> UpgradeGuestAsync(UpgradeGuestInput input, CancellationToken cancellationToken = default)
         {
@@ -344,16 +346,16 @@ namespace OpenPlay.Session
         }
 
         /// <summary>
-        /// Parolayı değiştirir (<c>POST /v1/auth/change-password</c>). Başarıda oyuncunun TÜM oturumları düşer: bu istemci yerelde
-        /// <see cref="SessionStatus.SignedOut"/> olur (belirteçler silinir), yeniden giriş gerekir.
+        /// Changes the password (<c>POST /v1/auth/change-password</c>). On success ALL of the player's sessions end: this client becomes
+        /// <see cref="SessionStatus.SignedOut"/> locally (tokens are deleted) and the player must sign in again.
         /// </summary>
-        /// <param name="input">Mevcut ve yeni parola.</param>
-        /// <param name="cancellationToken">İptal.</param>
-        /// <returns><see cref="SessionStatus.SignedOut"/> durumu.</returns>
+        /// <param name="input">The current and the new password.</param>
+        /// <param name="cancellationToken">Cancellation.</param>
+        /// <returns>The <see cref="SessionStatus.SignedOut"/> state.</returns>
         /// <exception cref="OpenPlayException">
-        /// <see cref="ErrorKind.Http"/> 403 + <c>Reason = current_password_rejected</c> (mevcut parola reddedildi; OTURUM KALIR); 4xx diğerleri aynen
-        /// (401: <see cref="SessionStatus.ReauthRequired"/>); <see cref="ErrorKind.UnknownOutcome"/> 5xx/yanıt kaybı (parola değişmiş ve oturumlar düşmüş olabilir: durum ReauthRequired);
-        /// <see cref="ErrorKind.Auth"/> oturum yoksa; <see cref="ErrorKind.Contract"/> girdi sınırı. <c>Operation = change_password</c>.
+        /// <see cref="ErrorKind.Http"/> 403 + <c>Reason = current_password_rejected</c> (the current password was rejected; the SESSION STAYS); other 4xx as received
+        /// (401: <see cref="SessionStatus.ReauthRequired"/>); <see cref="ErrorKind.UnknownOutcome"/> for a 5xx or a lost reply (the password may have changed and the sessions may have ended: state ReauthRequired);
+        /// <see cref="ErrorKind.Auth"/> when there is no session; <see cref="ErrorKind.Contract"/> for an input limit. <c>Operation = change_password</c>.
         /// </exception>
         public async Task<SessionState> ChangePasswordAsync(ChangePasswordInput input, CancellationToken cancellationToken = default)
         {
@@ -429,13 +431,104 @@ namespace OpenPlay.Session
         }
 
         /// <summary>
-        /// Parola sıfırlama bağlantısı ister (<c>POST /v1/auth/forgot-password</c>). Sunucu yanıtı adresin kayıtlı olup olmadığını sızdırmaz:
-        /// bilinmeyen adres de aynı sonucu verir. Canlı sunucu e-posta göndermez; akış yalnız izole e2e'de kanıtlanır.
+        /// Permanently deletes the signed-in player's own account (<c>POST /v1/auth/account/delete</c>). This cannot be undone: the server revokes every
+        /// session, detaches the linked identities and erases the player's data, and this client moves to <see cref="SessionStatus.SignedOut"/>.
+        /// Ask the player for explicit confirmation before calling it. For an account with a linked identity (email or Google) whose sign-in is older than
+        /// ten minutes the server refuses with 403 <c>recent_sign_in_required</c> and deletes nothing: sign the player in again and repeat the call.
+        /// A guest account is deleted directly. After an uncertain outcome nothing is retried automatically; call <see cref="RestoreAsync"/> to learn the real state.
         /// </summary>
-        /// <param name="input">E-posta adresi.</param>
-        /// <param name="cancellationToken">İptal.</param>
-        /// <returns>Tamamlanmış görev.</returns>
-        /// <exception cref="OpenPlayException"><see cref="ErrorKind.Http"/> 429 (oran sınırı) ve diğer retler; <see cref="ErrorKind.UnknownOutcome"/> yanıt kaybı; <c>Operation = request_password_reset</c>.</exception>
+        /// <param name="input">The request; <see cref="DeleteAccountInput.Confirm"/> must be <see cref="AccountDeleteConfirmation.DeleteMyAccount"/>.</param>
+        /// <param name="cancellationToken">Cancellation.</param>
+        /// <returns>The <see cref="SessionStatus.SignedOut"/> state.</returns>
+        /// <exception cref="OpenPlayException">
+        /// <see cref="ErrorKind.Contract"/> when the confirmation is missing (no request is sent); <see cref="ErrorKind.Http"/> 403 with <c>Code = Reason = recent_sign_in_required</c>
+        /// (sign in again; the account is intact and the session stays); other 4xx as received (401 moves the session to <see cref="SessionStatus.ReauthRequired"/>);
+        /// <see cref="ErrorKind.UnknownOutcome"/> after a 5xx or a lost reply (the account may be deleted; the state becomes ReauthRequired);
+        /// <see cref="ErrorKind.Auth"/> when there is no signed-in session. <c>Operation = delete_account</c>.
+        /// </exception>
+        public async Task<SessionState> DeleteAccountAsync(DeleteAccountInput input, CancellationToken cancellationToken = default)
+        {
+            AssertAlive();
+            if (input == null || input.Confirm != AccountDeleteConfirmation.DeleteMyAccount) throw BadInput(OpDeleteAccount);
+            if (cancellationToken.IsCancellationRequested) throw new OpenPlayException(ErrorKind.Cancelled, null, 0, null, OpDeleteAccount);
+            SessionState owner;
+            string held;
+            lock (_gate)
+            {
+                owner = _state;
+                held = _sessionToken;
+            }
+            if (owner.Status != SessionStatus.Authenticated || held == null) throw new OpenPlayException(ErrorKind.Auth, null, 0, null, OpDeleteAccount);
+            var ownerPlayer = owner.PlayerId.Value;
+            SessionState ended = null;
+            var sent = false;
+            HttpResult result;
+            var policy = MutationPolicy.Identity();
+            policy.BeforeAttempt = () =>
+            {
+                sent = false;
+                AssertSamePlayer(ownerPlayer, OpDeleteAccount);
+            };
+            policy.BeforeSend = () =>
+            {
+                if (cancellationToken.IsCancellationRequested) throw new OpenPlayException(ErrorKind.Cancelled, null, 0, null, OpDeleteAccount);
+                sent = true;
+            };
+            // On 204 every session of this player is gone: publish that before the lock is released so a queued mutation never runs on the dead session.
+            policy.AfterResponse = response =>
+            {
+                if (response.Status != 204 || IsDisposed) return;
+                ended = EndAllSessions();
+                // The deleted player's guest capability is dead: the next guest sign-in mints a fresh secret and a new player.
+                FireAndForget(_guestVault.ClearAsync());
+            };
+            try
+            {
+                var spec = RequestSpec.Post(AuthWire.DeleteAccountPath, AuthWire.DeleteAccountBody(_codec, input.Confirm), OpDeleteAccount);
+                spec.BearerToken = held;
+                using (var linked = Link(cancellationToken))
+                {
+                    result = await _pipeline.SendMutationAsync(spec, policy, linked.Token);
+                }
+            }
+            catch (Exception error)
+            {
+                if (IsDisposed) throw Disposed(OpDeleteAccount);
+                var safe = Normalize(error);
+                if (safe.Kind == ErrorKind.ScopeChanged || safe.Kind == ErrorKind.Disposed) throw safe;
+                // Nothing left the client (cancelled in the queue or the CSRF grant failed): the account is untouched.
+                if (!sent) throw safe;
+                if (safe.Status == 403 && EndpointRejections.Has(safe) && !IsAccountBanned(safe) && safe.Code == RecentSignInRequired)
+                {
+                    // The request was accepted by the CSRF layer and the session is valid: the handler wants a fresh sign-in. Nothing was deleted.
+                    throw new OpenPlayException(ErrorKind.Http, 403, safe.Attempts, RecentSignInRequired, OpDeleteAccount, null, null, RecentSignInRequired);
+                }
+                if (safe.Status.HasValue && safe.Status.Value >= 400 && safe.Status.Value <= 499)
+                {
+                    if (safe.Status.Value == 401) MarkReauthRequired(ownerPlayer, true, owner.Generation);
+                    throw WithOperation(safe, OpDeleteAccount);
+                }
+                // 5xx, transport loss or an unreadable reply: the deletion may have committed.
+                MarkReauthRequired(ownerPlayer, false, owner.Generation);
+                throw new OpenPlayException(ErrorKind.UnknownOutcome, safe.Status, safe.Attempts, null, OpDeleteAccount, DeliveryState.Uncertain);
+            }
+            if (IsDisposed) throw Disposed(OpDeleteAccount);
+            if (result.Status != 204 || ended == null)
+            {
+                MarkReauthRequired(ownerPlayer, false, owner.Generation);
+                throw new OpenPlayException(ErrorKind.UnknownOutcome, result.Status, 0, null, OpDeleteAccount, DeliveryState.Uncertain);
+            }
+            return ended;
+        }
+
+        /// <summary>
+        /// Requests a password reset link (<c>POST /v1/auth/forgot-password</c>). The response does not reveal whether the address is registered:
+        /// an unknown address gets the same result. The live server does not send email; the flow is proven only in the isolated end-to-end run.
+        /// </summary>
+        /// <param name="input">The email address.</param>
+        /// <param name="cancellationToken">Cancellation.</param>
+        /// <returns>A completed task.</returns>
+        /// <exception cref="OpenPlayException"><see cref="ErrorKind.Http"/> 429 (rate limit) and other rejections; <see cref="ErrorKind.UnknownOutcome"/> for a lost reply; <c>Operation = request_password_reset</c>.</exception>
         public async Task RequestPasswordResetAsync(PasswordResetRequestInput input, CancellationToken cancellationToken = default)
         {
             AssertAlive();
@@ -444,12 +537,12 @@ namespace OpenPlay.Session
         }
 
         /// <summary>
-        /// E-postayla gelen tek kullanımlık belirteçle parolayı sıfırlar (<c>POST /v1/auth/reset-password</c>); sunucuda başarıda bütün oturumlar düşer.
+        /// Resets the password with the single-use token from the email (<c>POST /v1/auth/reset-password</c>); on success the server ends all sessions.
         /// </summary>
-        /// <param name="input">Belirteç (1..512, <c>[A-Za-z0-9_-]</c>) ve yeni parola.</param>
-        /// <param name="cancellationToken">İptal.</param>
-        /// <returns>Tamamlanmış görev.</returns>
-        /// <exception cref="OpenPlayException"><see cref="ErrorKind.Http"/> 403 + <c>Reason = reset_token_rejected</c> (belirteç geçersiz/tüketilmiş); diğerleri <see cref="RequestPasswordResetAsync"/> gibi; <c>Operation = reset_password</c>.</exception>
+        /// <param name="input">The token (1..512 characters of <c>[A-Za-z0-9_-]</c>) and the new password.</param>
+        /// <param name="cancellationToken">Cancellation.</param>
+        /// <returns>A completed task.</returns>
+        /// <exception cref="OpenPlayException"><see cref="ErrorKind.Http"/> 403 + <c>Reason = reset_token_rejected</c> (the token is invalid or already used); others as <see cref="RequestPasswordResetAsync"/>; <c>Operation = reset_password</c>.</exception>
         public async Task ResetPasswordAsync(ResetPasswordInput input, CancellationToken cancellationToken = default)
         {
             AssertAlive();
@@ -459,13 +552,13 @@ namespace OpenPlay.Session
         }
 
         /// <summary>
-        /// Oturum sahibinin görünen adını değiştirir (<c>POST /v1/auth/session/display-name</c>, gövde <c>{"displayName"}</c>); durum yanıttan güncellenir.
-        /// Oturum belirteci ölüyse tek kez yenilenip yeniden gönderilir.
+        /// Changes the session owner's display name (<c>POST /v1/auth/session/display-name</c>, body <c>{"displayName"}</c>); the state is updated from the response.
+        /// If the session token is dead it is refreshed once and the request is resent.
         /// </summary>
-        /// <param name="displayName">Yeni ad (taşıma sınırı 1..256, C0/DEL yok; sunucu kuralı 2..24 ve saatlik sınır sunucudadır).</param>
-        /// <param name="cancellationToken">İptal.</param>
-        /// <returns>Güncellenmiş oturum durumu.</returns>
-        /// <exception cref="OpenPlayException"><see cref="ErrorKind.Http"/> 400 (ad kuralı) ve 429; <see cref="ErrorKind.Auth"/> oturum yoksa; <c>Operation = rename</c>.</exception>
+        /// <param name="displayName">The new name (transport limit 1..256, no C0 or DEL characters; the server rule of 2..24 characters and the hourly limit are enforced by the server).</param>
+        /// <param name="cancellationToken">Cancellation.</param>
+        /// <returns>The updated session state.</returns>
+        /// <exception cref="OpenPlayException"><see cref="ErrorKind.Http"/> 400 (name rule) and 429; <see cref="ErrorKind.Auth"/> when there is no session; <c>Operation = rename</c>.</exception>
         public async Task<SessionState> RenameAsync(string displayName, CancellationToken cancellationToken = default)
         {
             AssertAlive();
@@ -562,7 +655,7 @@ namespace OpenPlay.Session
         }
 
         /// <summary>
-        /// Oturum belirteciyle (Bearer) CSRF'siz, YENİLEMESİZ tek bir istek gönderir (realtime ticket POST'u; SPEC-0198 P29).
+        /// Oturum belirteciyle (Bearer) CSRF'siz, YENİLEMESİZ tek bir istek gönderir (realtime ticket POST'u).
         /// 401 gelirse oturumu <see cref="SessionStatus.ReauthRequired"/> yapar ve hatayı döner; yeniden denemez. 403 gerçek ret sayılır.
         /// </summary>
         /// <param name="spec">İstek (Bearer burada eklenir).</param>
@@ -586,7 +679,7 @@ namespace OpenPlay.Session
 
         /// <summary>
         /// Tarayıcı kipinde (<see cref="OpenPlay.Transport.CookieMode.Browser"/>) realtime ticket POST'u: CSRF şeridinden (seri kilit, döner belirteç, CSRF katmanı reddinde tek
-        /// yeniden gönderim) geçer ama oturum yenilemesi YAPMAZ (SPEC-0198 P37). Oturum çerezi tarayıcıdadır, <c>Authorization</c> yazılmaz.
+        /// yeniden gönderim) geçer ama oturum yenilemesi YAPMAZ. Oturum çerezi tarayıcıdadır, <c>Authorization</c> yazılmaz.
         /// 401 gelirse oturumu <see cref="SessionStatus.ReauthRequired"/> yapar ve hatayı döner; uç reddi (belirteç dönen 403) yeniden gönderilmez.
         /// </summary>
         /// <param name="spec">Mutasyon isteği.</param>

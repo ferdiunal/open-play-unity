@@ -9,10 +9,10 @@ using OpenPlay.Transport;
 namespace OpenPlay.Browser
 {
     /// <summary>
-    /// <see cref="IRealtimeSocket"/>'in tarayıcı köprüsü (<see cref="IWebSocketBridge"/>) üzerindeki uygulaması (SPEC-0198 P39/P40, DESIGN §12.86).
+    /// <see cref="IRealtimeSocket"/>'in tarayıcı köprüsü (<see cref="IWebSocketBridge"/>) üzerindeki uygulaması.
     ///
     /// <para><b>Neden yazıldı:</b> WebGL'de soket JS'dedir; kuyruk, sınır, kapanış ve zaman aşımı mantığı Unity'siz burada yaşar ve
-    /// <c>dotnet test</c> ile sınanır. <b>Gizli sekme (TD-873):</b> <see cref="SendTextAsync"/> TAMAMLANMIŞ görev döndürür (JS <c>ws.send</c>
+    /// <c>dotnet test</c> ile sınanır. <b>Gizli sekme:</b> <see cref="SendTextAsync"/> TAMAMLANMIŞ görev döndürür (JS <c>ws.send</c>
     /// eşzamanlıdır); böylece <c>RealtimeClient</c>'in kalp atışı yolu (zamanlayıcı → ping → gönderim → yeniden kurma) bağlam sıçraması ya da
     /// kare beklemeden eşzamanlı yürür ve yalnız ana makine zamanlayıcısıyla sürer.</para>
     ///

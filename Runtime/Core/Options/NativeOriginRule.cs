@@ -5,7 +5,7 @@ using OpenPlay.Support;
 namespace OpenPlay
 {
     /// <summary>
-    /// Yerel taşımanın sabit <c>Origin</c> dizgesinin türetilmesi ve doğrulanması (P26, spec §7 invariant 2).
+    /// Yerel taşımanın sabit <c>Origin</c> dizgesinin türetilmesi ve doğrulanması.
     ///
     /// <para><b>Neden yazıldı:</b> sunucu ticket'ın verildiği kökenle WebSocket upgrade kökenini eşit arar; bu yüzden dizge bir kez,
     /// yalnız yapılandırmadan (asla ağ yanıtından ya da oyuncu girdisinden) üretilir ve ikisi AYNI dizgeyi gönderir. Biçim

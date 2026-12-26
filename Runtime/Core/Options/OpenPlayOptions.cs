@@ -1,5 +1,6 @@
 using System;
 using System.Threading;
+using OpenPlay.Diagnostics;
 using OpenPlay.Json;
 using OpenPlay.Realtime;
 using OpenPlay.Support;
@@ -8,11 +9,11 @@ using OpenPlay.Transport;
 namespace OpenPlay
 {
     /// <summary>
-    /// <c>OpenPlayClient.Create</c>'e verilen yapılandırma (spec §8.9, P30).
+    /// <c>OpenPlayClient.Create</c>'e verilen yapılandırma.
     ///
     /// <para><b>Neden yazıldı:</b> bütün güvenlik kararları (taşıma şeması, <c>Origin</c>, sınırlar) tek yerde ve istemci
     /// oluşturulmadan ÖNCE doğrulanır: <see cref="Validate"/> ilk hatayı <see cref="ErrorKind.Configuration"/> olarak fırlatır.
-    /// Varsayılanlar güvenli taraftadır (<see cref="AllowInsecureTransport"/> kapalı, <c>User-Agent</c> yok).</para>
+    /// Varsayılanlar güvenli taraftadır (<see cref="AllowInsecureTransport"/> kapalı).</para>
     ///
     /// <para><see cref="SecretStore"/> ve <see cref="Scheduler"/> boş bırakılabilir, varsayılanları <c>Create</c> seçer; <see cref="Realtime"/>
     /// boş bırakılırsa varsayılan <see cref="RealtimeOptions"/> kullanılır.</para>
@@ -70,7 +71,7 @@ namespace OpenPlay
         /// <summary>Rastgele bayt kaynağı (<c>Idempotency-Key</c>, jitter); <c>null</c> ise kriptografik güvenli kaynak.</summary>
         public IRandomSource Random { get; set; }
 
-        /// <summary>JSON kodlayıcı (P23 dikişi); <c>null</c> ise <see cref="ResolveJsonCodec"/> Newtonsoft uygulamasını seçer.</summary>
+        /// <summary>JSON kodlayıcı (dikişi); <c>null</c> ise <see cref="ResolveJsonCodec"/> Newtonsoft uygulamasını seçer.</summary>
         public IJsonCodec JsonCodec { get; set; }
 
         /// <summary>Tüm istek için toplam süre sınırı, ms; 1..120000, varsayılan 15000.</summary>
@@ -79,8 +80,25 @@ namespace OpenPlay
         /// <summary>En büyük yanıt gövdesi, bayt; 1..16 MiB, varsayılan 2 MiB.</summary>
         public int MaxResponseBytes { get; set; } = DefaultMaxResponseBytes;
 
-        /// <summary><c>User-Agent</c> başlığı; <c>null</c> ise hiç gönderilmez (TD-1024). Denetim karakteri içeremez.</summary>
+        /// <summary>
+        /// The <c>User-Agent</c> header. When it is <c>null</c> the client sends <c>OpenPlay-Unity/&lt;version&gt;</c>; a browser build sends its own and the SDK adds
+        /// nothing. No control characters.
+        /// </summary>
         public string UserAgent { get; set; }
+
+        /// <summary>
+        /// A name for a separate player on the same device, for example <c>second</c>: lower-case letters, digits, <c>_</c> and <c>-</c>, at most 32 characters.
+        /// Two copies of the game with different profiles keep different players. Leave it <c>null</c> in the released game: setting or changing it later
+        /// starts a new guest, because the stored keys change with it. In a browser build the sign-in cookie belongs to the browser, so two tabs still share
+        /// one signed-in player.
+        /// </summary>
+        public string Profile { get; set; }
+
+        /// <summary>
+        /// Receives what the SDK does (requests, retries, realtime frames and states), for logs and support. It runs on <see cref="EventContext"/>;
+        /// an exception it throws is ignored. The events never hold tokens, message bodies or ids.
+        /// </summary>
+        public Action<DiagnosticEvent> Diagnostics { get; set; }
 
         /// <summary>Realtime istemci ayarları; <c>null</c> ise varsayılanlar.</summary>
         public RealtimeOptions Realtime { get; set; }
@@ -92,7 +110,7 @@ namespace OpenPlay
         /// <c>transport_required</c>, <c>insecure_transport_not_allowed</c>, <c>insecure_transport_not_loopback</c>,
         /// yalnız <see cref="CookieMode.Browser"/> kipinde <c>webgl_page_origin_required</c>, <c>webgl_cross_origin_unsupported</c>,
         /// <c>webgl_user_agent_unsupported</c>, <c>webgl_native_origin_unsupported</c>, ardından
-        /// <c>native_origin_invalid</c>, <c>timeout_out_of_range</c>, <c>max_response_bytes_out_of_range</c>, <c>user_agent_invalid</c>,
+        /// <c>native_origin_invalid</c>, <c>timeout_out_of_range</c>, <c>max_response_bytes_out_of_range</c>, <c>user_agent_invalid</c>, <c>profile_invalid</c>,
         /// ardından <see cref="RealtimeOptions.Validate"/> kodları (<c>realtime_*_out_of_range</c>).
         /// </exception>
         public void Validate()
@@ -126,6 +144,7 @@ namespace OpenPlay
             if (TimeoutMs < 1 || TimeoutMs > MaxTimeoutMs) throw Guard.ConfigurationError("timeout_out_of_range");
             if (MaxResponseBytes < 1 || MaxResponseBytes > MaxMaxResponseBytes) throw Guard.ConfigurationError("max_response_bytes_out_of_range");
             if (UserAgent != null && !IsSafeHeaderValue(UserAgent)) throw Guard.ConfigurationError("user_agent_invalid");
+            if (!string.IsNullOrEmpty(Profile) && !IsProfile(Profile)) throw Guard.ConfigurationError("profile_invalid");
             if (Realtime != null) Realtime.Validate();
         }
 
@@ -145,6 +164,17 @@ namespace OpenPlay
         {
             var h = host.ToLowerInvariant();
             return h == "localhost" || h == "127.0.0.1" || h == "[::1]" || h == "::1";
+        }
+
+        /// <summary><c>^[a-z0-9_-]{1,32}$</c>.</summary>
+        private static bool IsProfile(string value)
+        {
+            if (value.Length < 1 || value.Length > 32) return false;
+            foreach (var c in value)
+            {
+                if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-')) return false;
+            }
+            return true;
         }
 
         private static bool IsSafeHeaderValue(string value)

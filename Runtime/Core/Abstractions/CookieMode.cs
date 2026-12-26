@@ -1,7 +1,7 @@
 namespace OpenPlay.Transport
 {
     /// <summary>
-    /// SDK'nın oturum/CSRF çerezlerini kimin taşıdığını söyleyen kip (SPEC-0198 P37, DESIGN §12.85).
+    /// SDK'nın oturum/CSRF çerezlerini kimin taşıdığını söyleyen kip.
     ///
     /// <para><b>Neden yazıldı:</b> yerel taşıma çerez motoru taşımaz, çerezleri elle okur ve yazar (<see cref="Manual"/>); WebGL'de ise
     /// tarayıcı çerez kavanozunu, <c>Origin</c>'i ve <c>User-Agent</c>'ı kendisi yönetir, oturum çerezleri sayfa JS'inden okunamaz

@@ -3,9 +3,9 @@ using System;
 namespace OpenPlay.Realtime
 {
     /// <summary>
-    /// <see cref="RealtimeConnection.JoinAsync"/> hedef kurucuları (SPEC-0198 S2.5).
+    /// <see cref="RealtimeConnection.JoinAsync"/> hedef kurucuları (.5).
     ///
-    /// <para><b>Neden yazıldı:</b> hedef serbest metin değil kapalı bir birleşimdir (AGENTS §11); oyun kodu <c>JoinTarget.Room(id)</c> gibi okunur çağrılarla
+    /// <para><b>Neden yazıldı:</b> hedef serbest metin değil kapalı bir birleşimdir; oyun kodu <c>JoinTarget.Room(id)</c> gibi okunur çağrılarla
     /// <see cref="RealtimeTarget"/> üretir. Tür tek kaynaktır: <see cref="RealtimeTarget"/> (tel biçimi çerçeve kodlayıcıdadır).</para>
     /// </summary>
     public static class JoinTarget

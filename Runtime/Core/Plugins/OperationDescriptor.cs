@@ -33,7 +33,7 @@ namespace OpenPlay.Plugins
     }
 
     /// <summary>
-    /// Bir plugin işleminin salt-okunur tanımı (SPEC-0198 P27; TS <c>PluginOperationDefinition</c> karşılığı).
+    /// Bir plugin işleminin salt-okunur tanımı.
     ///
     /// <para><b>Neden yazıldı:</b> genel <see cref="PluginClient"/> eklentiyi bilmez; yol, ileti türü, şema sürümü ve başarı durumunu bu tanımdan
     /// alır. Üretilmiş (tipli) bağlama bu tanımları artifact'tan üretir. Yol ve belirteç alanları istek anında doğrulanır
@@ -78,6 +78,28 @@ namespace OpenPlay.Plugins
             Access = access;
             IdempotencyRequired = idempotencyRequired;
         }
+
+        /// <summary>
+        /// Describes a player query that takes its input as a <c>POST</c> body (the queries of the <c>match</c> plugin). It reads only: the client sends it without an
+        /// <c>Idempotency-Key</c> and may send it again after a lost answer. A query built with the constructor and <see cref="OperationMethod.Post"/> stays refused.
+        /// </summary>
+        /// <param name="name">The name in the binding.</param>
+        /// <param name="path">The path below the API root.</param>
+        /// <param name="requestMessageType">The message type of the input.</param>
+        /// <param name="responseMessageType">The message type of the output.</param>
+        /// <param name="schemaVersion">The schema version of the messages.</param>
+        /// <param name="success">The HTTP status of a good answer.</param>
+        /// <returns>The description.</returns>
+        public static OperationDescriptor PostQuery(string name, string path, string requestMessageType, string responseMessageType, int schemaVersion, int success = 200)
+        {
+            return new OperationDescriptor(name, OperationKind.Query, OperationMethod.Post, path, requestMessageType, responseMessageType, schemaVersion, null, success, OperationAccess.Player, false)
+            {
+                IsPostQuery = true,
+            };
+        }
+
+        /// <summary><c>true</c> for a query made with <see cref="PostQuery"/>.</summary>
+        public bool IsPostQuery { get; private set; }
 
         /// <summary>İşlem adı.</summary>
         public string Name { get; }

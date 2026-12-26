@@ -1,10 +1,11 @@
 using System;
+using OpenPlay.Net;
 using OpenPlay.Support;
 
 namespace OpenPlay.Realtime
 {
     /// <summary>
-    /// Realtime istemcisinin ayarları (SPEC-0198 P29; TS <c>RealtimeClientOptions</c> portu).
+    /// Realtime istemcisinin ayarları.
     ///
     /// <para><b>Neden yazıldı:</b> yeniden bağlanma, kalp atışı, kimlik doğrulama zaman aşımı ve girdi penceresi sınırları tek yerde ve
     /// istemci kurulmadan ÖNCE doğrulanır; aralık dışı değer sessizce kırpılmaz, <see cref="ErrorKind.Configuration"/> olur
@@ -55,6 +56,12 @@ namespace OpenPlay.Realtime
         /// </summary>
         public Action<RealtimeCloseInfo> OnIdleClose { get; set; }
 
+        /// <summary>
+        /// Puts a bad line on top of the real connection, for tests. Only in the editor and in development builds: a release build refuses it
+        /// (<c>simulate_link_in_release</c>). <c>null</c> (the default) changes nothing.
+        /// </summary>
+        public LinkSimulation SimulateLink { get; set; }
+
         /// <summary>Ayarları doğrular.</summary>
         /// <exception cref="OpenPlayException">
         /// <see cref="ErrorKind.Configuration"/>; <see cref="OpenPlayException.Code"/>: <c>realtime_reconnect_base_out_of_range</c>,
@@ -68,6 +75,7 @@ namespace OpenPlay.Realtime
             if (HeartbeatMs < 10 || HeartbeatMs > 60000) throw Guard.ConfigurationError("realtime_heartbeat_out_of_range");
             if (AuthTimeoutMs < 1 || AuthTimeoutMs > 5000) throw Guard.ConfigurationError("realtime_auth_timeout_out_of_range");
             if (MaxPendingInputs < 1 || MaxPendingInputs > 8) throw Guard.ConfigurationError("realtime_max_pending_inputs_out_of_range");
+            if (SimulateLink != null) SimulateLink.Validate(LinkSimulation.Available);
         }
     }
 }

@@ -4,7 +4,7 @@ namespace OpenPlay.Support
     /// Sır metni (oturum/yenileme belirteci, parola, ticket) için sarmalayıcı.
     ///
     /// <para><b>Neden yazıldı:</b> sır bir <c>string</c> olarak durum nesnelerinde dolaşırsa <c>ToString()</c>, dize
-    /// enterpolasyonu ve hata ayıklayıcı günlüğe sızar (spec §7 invariant 9). Sarmalayıcıda <see cref="ToString"/> her zaman
+    /// enterpolasyonu ve hata ayıklayıcı günlüğe sızar. Sarmalayıcıda <see cref="ToString"/> her zaman
     /// <c>[redacted]</c> döner; değer yalnız <see cref="Reveal"/> ile, kasıtlı olarak okunur. <c>Equals</c>/<c>GetHashCode</c>
     /// değer üzerinden hesaplanmaz (başvuru eşitliği), böylece karma kodu da değeri sızdırmaz.</para>
     /// </summary>

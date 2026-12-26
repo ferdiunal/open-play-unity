@@ -14,8 +14,8 @@ namespace OpenPlay.Native
     /// <see cref="IRealtimeSocket"/>'in yerel (<c>ClientWebSocket</c>) uygulaması: tek bağlantı, yalnız metin iletileri.
     ///
     /// <para><b>Neden yazıldı:</b> sunucu WebSocket upgrade'inde sabit <c>Origin</c> ve <c>openplay.realtime.v1</c> alt protokolünü ister
-    /// (spec §7 invariant 2, S1 U1 ölçümü); <c>Origin</c> başlığı <c>ClientWebSocket.Options.SetRequestHeader</c> ile elle konur, oturum çerezi
-    /// ASLA gönderilmez (<c>Options.Cookies</c> boş). Deflate teklif edilmez (<c>DangerousDeflateOptions</c> <c>null</c>; S1 U1.c). Çok parçalı
+    /// (U1 ölçümü); <c>Origin</c> başlığı <c>ClientWebSocket.Options.SetRequestHeader</c> ile elle konur, oturum çerezi
+    /// ASLA gönderilmez (<c>Options.Cookies</c> boş). Deflate teklif edilmez (<c>DangerousDeflateOptions</c> <c>null</c>;  U1.c). Çok parçalı
     /// metin iletisi ≤ 256 KiB'a kadar birleştirilir; ikili çerçeve ya da sınırı aşan ileti protokol hatasıdır
     /// (<see cref="ErrorKind.Realtime"/>) ve bağlantıyı keser. Sunucu kapanışı hata değil değerdir (<see cref="SocketMessage.FromClose"/>);
     /// el sıkışmasız kopma 1006, <see cref="Abort"/> sonrası bekleyen alım 1006 <c>aborted</c> ile çözülür.</para>

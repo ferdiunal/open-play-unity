@@ -7,14 +7,14 @@ namespace OpenPlay.Support
     /// <summary>
     /// Tek bir kalıcı sırrı (misafir bootstrap sırrı ya da yenileme belirteci) hata yutan, sıralı ve zaman aşımlı sarmalayan sahip.
     ///
-    /// <para><b>Neden yazıldı:</b> depo çökerse ya da hiç yanıt vermezse oturum açma kilitlenmemeli (TS <c>GuestBootstrapVault</c> karşılığı,
-    /// spec §9 P24, DESIGN §12.82). Asenkron depoda <see cref="ClearAsync"/> ile hemen ardından gelen <see cref="GetAsync"/> birbirini
+    /// <para><b>Neden yazıldı:</b> depo çökerse ya da hiç yanıt vermezse oturum açma kilitlenmemeli.
+    /// Asenkron depoda <see cref="ClearAsync"/> ile hemen ardından gelen <see cref="GetAsync"/> birbirini
     /// geçmemeli; kayıp yanıtta aynı sır yeniden sunulabilmeli; iki istemci aynı reddedilen sırrı döndürürken tek yenisine yakınsamalı.</para>
     ///
     /// <para><b>Davranış:</b> bütün işlemler tek <see cref="AsyncLock"/> altında sırayla koşar. Her depo çağrısı <see cref="TimeoutMs"/> (3 sn)
     /// ile <see cref="IScheduler"/> üzerinde yarıştırılır (<c>Task.Delay</c> yok); depo atarsa, senkron atarsa ya da süre aşılırsa sahip bu kasanın
     /// ömrü boyunca belleğe düşer, geç gelen yanıt (değer ya da hata) yok sayılır ve hiçbir istisna çağırana çıkmaz. Sırrın kendisi yalnız özel
-    /// alanlarda ve depoda yaşar; <see cref="ToString"/>, istisna ve durum nesnelerine girmez (spec §7 invariant 9). Anahtar çağıranın verdiği
+    /// alanlarda ve depoda yaşar; <see cref="ToString"/>, istisna ve durum nesnelerine girmez. Anahtar çağıranın verdiği
     /// opak dizgedir (örn. <c>guest-bootstrap:v1:&lt;origin&gt;:&lt;ortam kimliği küçük harf&gt;</c>).</para>
     /// </summary>
     internal sealed class SecretVault
@@ -87,7 +87,7 @@ namespace OpenPlay.Support
         /// Gönderilecek sırrı verir; yoksa üretir ve <b>istekten önce</b> yazar.
         ///
         /// <para><b>Neden yazıldı:</b> yanıtı kaybolan bir istekte bir sonraki çağrı aynı sırrı yeniden sunar ve aynı oyuncuya ulaşır; yazım
-        /// istekten sonra olsaydı kayıp yanıt yeni oyuncu doğururdu (SPEC-0159 K8g).</para>
+        /// istekten sonra olsaydı kayıp yanıt yeni oyuncu doğururdu.</para>
         /// </summary>
         /// <param name="create">Yeni sır üretici (örn. 32 bayt CSPRNG, 64 hex); yalnız saklı sır yoksa çağrılır.</param>
         /// <param name="cancellationToken">Yalnız sıra beklerken geçerli iptal belirteci.</param>

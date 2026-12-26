@@ -4,9 +4,9 @@ using OpenPlay.Support;
 namespace OpenPlay.Plugins
 {
     /// <summary>
-    /// Plugin tel kodlama profili (SPEC-0198 P27; TS <c>PluginCodecProfile</c> karşılığı).
+    /// Plugin tel kodlama profili.
     ///
-    /// <para><b>Neden yazıldı:</b> profil bir enum'dur (AGENTS §11); tel dizgesi yalnız <see cref="PluginCodecProfiles"/> üzerinden okunur ve yazılır,
+    /// <para><b>Neden yazıldı:</b> profil bir enum'dur; tel dizgesi yalnız <see cref="PluginCodecProfiles"/> üzerinden okunur ve yazılır,
     /// bilinmeyen değer <see cref="ErrorKind.Contract"/> hatasıdır.</para>
     /// </summary>
     public enum PluginCodecProfile
@@ -21,7 +21,7 @@ namespace OpenPlay.Plugins
     /// <summary>
     /// <see cref="PluginCodecProfile"/> için tek dönüştürücü kanal (tel dizgesi ↔ enum).
     ///
-    /// <para><b>Neden yazıldı:</b> elle <c>switch</c> dizgesi yazmak yasaktır (AGENTS §11); bilinmeyen dizge sessizce geçilmez.</para>
+    /// <para><b>Neden yazıldı:</b> elle <c>switch</c> dizgesi yazmak yasaktır; bilinmeyen dizge sessizce geçilmez.</para>
     /// </summary>
     public static class PluginCodecProfiles
     {
@@ -59,7 +59,7 @@ namespace OpenPlay.Plugins
     }
 
     /// <summary>
-    /// Bir plugin bağlamasının (ya da oyunun kabul ettiği beklentinin) tam eşitlik kimliği (SPEC-0198 P27; TS <c>PluginCompatibilityPin</c>).
+    /// Bir plugin bağlamasının (ya da oyunun kabul ettiği beklentinin) tam eşitlik kimliği (TS <c>PluginCompatibilityPin</c>).
     ///
     /// <para><b>Neden yazıldı:</b> üretilmiş kod belirli bir şema özetine (<see cref="SchemaSha256"/>) karşı üretilmiştir; sunucu ya da oyun
     /// manifesti başka bir şemayı gösteriyorsa istemci sessizce çalışmak yerine <see cref="ErrorKind.UpgradeRequired"/> verir.

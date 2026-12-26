@@ -10,7 +10,7 @@ using OpRealtime = global::OpenPlay.Realtime;
 namespace OpenPlay.PackageRide
 {
     /// <summary>
-    /// Tipli komut yüzü (SPEC-0198 P28): girdiyi tel JSON'una çevirip genel <see cref="OpPlugins.PluginClient"/> ile hazırlar.
+    /// Tipli komut yüzü: girdiyi tel JSON'una çevirip genel <see cref="OpPlugins.PluginClient"/> ile hazırlar.
     /// Neden var: Idempotency-Key, yeniden deneme ve belirsiz sonuç kuralları genel istemcide tek yerde kalsın.
     /// </summary>
     /// <typeparam name="TInput">Üretilmiş girdi modeli.</typeparam>
@@ -64,7 +64,7 @@ namespace OpenPlay.PackageRide
     }
 
     /// <summary>
-    /// Tipli sorgu yüzü (SPEC-0198 P28): girdi sorgu dizgesine çevrilir; herkese açık sorgu kimlik bilgisiz gider.
+    /// Tipli sorgu yüzü: girdi sorgu dizgesine çevrilir; herkese açık sorgu kimlik bilgisiz gider.
     /// </summary>
     /// <typeparam name="TInput">Üretilmiş girdi modeli.</typeparam>
     /// <typeparam name="TOutput">Üretilmiş çıktı modeli.</typeparam>

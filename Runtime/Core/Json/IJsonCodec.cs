@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace OpenPlay.Json
 {
     /// <summary>
-    /// JSON dikişi: çekirdeğin bütün JSON okuma/yazma gereksinimi bu arayüzdedir (P23, DESIGN §12.82).
+    /// JSON dikişi: çekirdeğin bütün JSON okuma/yazma gereksinimi bu arayüzdedir.
     ///
     /// <para><b>Neden yazıldı:</b> Unity'de JSON kitaplığı seçimi platforma göre değişebilir (Newtonsoft varsayılan; Android
     /// U6 doğrulaması ertelendi, D-2). Arayüz, kitaplık değişse de çekirdeğin ve üretilmiş bağlamanın değişmemesini sağlar.</para>

@@ -8,8 +8,8 @@ namespace OpenPlay.Support
     /// <summary>
     /// <c>TaskCompletionSource</c> tabanlı, FIFO, iptal edilebilir zaman uyumsuz karşılıklı dışlama kilidi.
     ///
-    /// <para><b>Neden yazıldı:</b> <c>SemaphoreSlim.WaitAsync</c> WebGL'de hiç tamamlanmaz (spec §9 P12, U5); <c>CsrfLane</c>'in seri bölümü, tek
-    /// kullanımlık döner CSRF belirtecinin iki eşzamanlı mutasyonca harcanmaması için buna yaslanır (P25).</para>
+    /// <para><b>Neden yazıldı:</b> <c>SemaphoreSlim.WaitAsync</c> WebGL'de hiç tamamlanmaz (U5); <c>CsrfLane</c>'in seri bölümü, tek
+    /// kullanımlık döner CSRF belirtecinin iki eşzamanlı mutasyonca harcanmaması için buna yaslanır.</para>
     ///
     /// <para><b>Sözleşme:</b> bekleyenler gelişleri sırasıyla uyandırılır; kilit doğrudan sıradakine devredilir (araya giren olmaz). Uyandırma
     /// <c>RunContinuationsAsynchronously</c> ile yapılır: <see cref="IDisposable.Dispose"/> eden çağrıdan satır içi devam dönmez. İptal edilen

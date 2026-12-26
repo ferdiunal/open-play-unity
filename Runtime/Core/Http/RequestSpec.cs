@@ -5,7 +5,7 @@ using OpenPlay.Json;
 namespace OpenPlay.Http
 {
     /// <summary>
-    /// <see cref="HttpPipeline"/>'a verilen mantıksal REST isteği (SPEC-0198 P25).
+    /// <see cref="HttpPipeline"/>'a verilen mantıksal REST isteği.
     ///
     /// <para><b>Neden yazıldı:</b> çağıran yalnız yol, yöntem, JSON gövde ve (varsa) Bearer belirteci verir; <c>x-crx-env</c>, <c>Accept</c>,
     /// çerez/CSRF başlıkları ve zaman aşımı boru hattının işidir. Böylece oturum belirteci yalnız bu istek nesnesinde yaşar
@@ -38,13 +38,16 @@ namespace OpenPlay.Http
         internal IReadOnlyList<int> EmptyOkStatuses { get; set; }
 
         /// <summary>
-        /// Giden isteğe yazılacak <c>Origin</c> dizgesi; yalnız realtime ticket POST'unda doludur (spec §7 invariant 2: REST'te <c>Origin</c> yoktur,
+        /// Giden isteğe yazılacak <c>Origin</c> dizgesi; yalnız realtime ticket POST'unda doludur (REST'te <c>Origin</c> yoktur,
         /// ticket POST ve WebSocket upgrade AYNI sabit dizgeyi taşır). <c>null</c> ise başlık yazılmaz.
         /// </summary>
         internal string Origin { get; set; }
 
         /// <summary>İstek zaman aşımı; <c>null</c> ise <c>OpenPlayOptions.TimeoutMs</c>.</summary>
         internal TimeSpan? Timeout { get; set; }
+
+        /// <summary>Kaçıncı deneme olduğu (1'den başlar); yalnız tanı olaylarında görünür.</summary>
+        internal int Attempt { get; set; } = 1;
 
         /// <summary>Belirtilen yolda bir GET isteği kurar.</summary>
         /// <param name="path">Göreli yol.</param>

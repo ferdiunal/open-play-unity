@@ -11,19 +11,18 @@ using OpenPlay.Support;
 namespace OpenPlay.Plugins
 {
     /// <summary>
-    /// Genel plugin çalışma zamanı: bir <see cref="PluginBinding"/> için komut, sorgu, sonuç sorgusu ve sunucu şeması denetimi
-    /// (SPEC-0198 §8.5, P27, DESIGN §12.83; TS <c>#pluginRequest</c> / <c>#pluginExecutor</c> portu).
+    /// Generic plugin runtime for one <see cref="PluginBinding"/>: commands, queries, result lookup and server schema check.
     ///
     /// <para><b>Neden yazıldı:</b> package-ride ya da başka bir eklenti, üretilmiş tipli yüzün altında aynı kurallardan geçmelidir: komutlar
     /// <see cref="PreparedCommand"/> ile tek <c>Idempotency-Key</c>, CSRF şeridi ve kör olmayan yeniden deneme güvenceleriyle gider; oturumlu sorgular
     /// 401'de tek yenileme alır; herkese açık sorgular kimlik bilgisi (<c>Authorization</c>, çerez, CSRF) taşımaz. Yanıt ileti türü ve şema sürümü
     /// başlıkları beklenenle eşit değilse <see cref="ErrorKind.Contract"/> olur.</para>
-    /// <para><b>Kapsam:</b> yalnız <c>GET</c> sorgular ve <c>POST</c> komutlar; sunucuya özel işlemler ve POST sorguları yoktur (TD-1027).
+    /// <para><b>Kapsam:</b> <c>GET</c> sorgular, <see cref="OperationDescriptor.PostQuery"/> ile açıkça tanımlanmış <c>POST</c> oyuncu sorguları ve <c>POST</c> komutlar; sunucuya özel işlemler yoktur.
     /// Örnek tek bir <see cref="OpenPlayClient.Plugin"/> çağrısıyla kurulur ve istemci kapanınca kapanır (<see cref="ErrorKind.Disposed"/>).</para>
     /// </summary>
     public sealed class PluginClient
     {
-        /// <summary>Plugin oran sınırı (429) için sunucunun beklettiği süre (spec §8.5: 429 → 60 sn; yanıtta <c>Retry-After</c> yoktur).</summary>
+        /// <summary>Plugin oran sınırı (429) için sunucunun beklettiği süre (429 → 60 sn; yanıtta <c>Retry-After</c> yoktur).</summary>
         public static readonly TimeSpan RateLimitRetryAfter = TimeSpan.FromSeconds(60);
 
         private readonly PluginBinding _binding;
@@ -85,22 +84,55 @@ namespace OpenPlay.Plugins
             return new PreparedCommand(this, operation, input, key, options.ExpectedVersion, options.RequestId, _session.State.PlayerId);
         }
 
-        /// <summary>Oturumlu <c>GET</c> sorgusunu çalıştırır; 401'de tek yenileme, sonra yeniden gönderim (<see cref="PlayerSession"/>).</summary>
+        /// <summary>
+        /// Oturumlu sorguyu çalıştırır; 401'de tek yenileme, sonra yeniden gönderim (<see cref="PlayerSession"/>). <see cref="OperationDescriptor.PostQuery"/> sorgusu
+        /// girdisini gövdede taşır ve cevap kaybolursa en çok iki kez daha gönderilir (salt okunurdur).
+        /// </summary>
         /// <param name="name">Sorgu adı.</param>
         /// <param name="input">Sorgu girdisi: <c>null</c> ya da nesne (sorgu dizgesine çevrilir).</param>
         /// <param name="cancellationToken">İptal.</param>
         /// <returns>Çıktı gövdesi; <c>int64</c> alanlar ondalık metin kalır.</returns>
         /// <exception cref="OpenPlayException">Sözleşme, oturum, ağ ve HTTP hataları; <see cref="ErrorKind.Disposed"/>.</exception>
-        public async Task<JsonValue> QueryAsync(string name, JsonValue input, CancellationToken cancellationToken = default)
+        public Task<JsonValue> QueryAsync(string name, JsonValue input, CancellationToken cancellationToken = default)
+        {
+            return QueryAsync(name, input, SafeRetry.DefaultRetries, cancellationToken);
+        }
+
+        /// <summary><see cref="QueryAsync(string, JsonValue, CancellationToken)"/> with a number of extra attempts; only a POST query uses it.</summary>
+        internal async Task<JsonValue> QueryAsync(string name, JsonValue input, int maxRetries, CancellationToken cancellationToken)
         {
             var label = Label(name);
             AssertAlive(label);
             var operation = Find(name, label);
-            var spec = BuildQuerySpec(operation, input, label);
-            var result = await _session.SendAuthorizedAsync(spec, false, null, cancellationToken);
+            HttpResult result;
+            if (operation.IsPostQuery)
+            {
+                if (input.IsDefault) input = _pipeline.Codec.Object(new KeyValuePair<string, JsonValue>[0]);
+                result = await SafeRetry.RunAsync(_pipeline, "POST", operation.Path, maxRetries, attempt =>
+                {
+                    AssertAlive(label);
+                    return SendPostQueryAsync(operation, input, label, attempt, cancellationToken);
+                }, cancellationToken);
+            }
+            else
+            {
+                result = await _session.SendAuthorizedAsync(BuildQuerySpec(operation, input, label), false, null, cancellationToken);
+            }
             AssertAlive(label);
             ThrowIfInvalid(operation, result, operation.Success, label);
             return result.Body;
+        }
+
+        private Task<HttpResult> SendPostQueryAsync(OperationDescriptor operation, JsonValue input, string label, int attempt, CancellationToken cancellationToken)
+        {
+            ValidateDescriptor(operation, label);
+            var spec = RequestSpec.Post(operation.Path, input, label);
+            spec.Headers = ContractHeaders(operation);
+            spec.Attempt = attempt;
+            // Tarayıcı kipinde çerezle doğrulanan her POST CSRF şeridinden geçer; yerel kipte Bearer yeter (bilet POST'u ile aynı kural).
+            return _pipeline.IsBrowser
+                ? _session.SendAuthorizedAsync(spec, true, MutationPolicy.Identity(), cancellationToken)
+                : _session.SendAuthorizedAsync(spec, false, null, cancellationToken);
         }
 
         /// <summary>
@@ -110,7 +142,7 @@ namespace OpenPlay.Plugins
         /// <param name="input">Sorgu girdisi.</param>
         /// <param name="cancellationToken">İptal.</param>
         /// <returns>Çıktı gövdesi.</returns>
-        /// <exception cref="OpenPlayException"><see cref="ErrorKind.CapabilityUnavailable"/>: işlem herkese açık bir <c>GET</c> sorgusu değil; diğer hatalar <see cref="QueryAsync"/> ile aynı.</exception>
+        /// <exception cref="OpenPlayException"><see cref="ErrorKind.CapabilityUnavailable"/>: işlem herkese açık bir <c>GET</c> sorgusu değil; diğer hatalar <see cref="QueryAsync(string, JsonValue, CancellationToken)"/> ile aynı.</exception>
         public async Task<JsonValue> PublicQueryAsync(string name, JsonValue input, CancellationToken cancellationToken = default)
         {
             var label = Label(name);
@@ -238,7 +270,7 @@ namespace OpenPlay.Plugins
         private RequestSpec BuildQuerySpec(OperationDescriptor operation, JsonValue input, string label)
         {
             if (operation.Kind != OperationKind.Query) throw Contract("plugin_operation_kind_mismatch", label);
-            // Genel istemci POST sorgu şeridi yazmaz (TD-1027): oyuncu/genel sorgular GET'tir.
+            // POST sorgusu yalnız OperationDescriptor.PostQuery ile açıkça istenir ve buraya gelmez.
             if (operation.Method != OperationMethod.Get) throw new OpenPlayException(ErrorKind.CapabilityUnavailable, null, 0, null, label);
             ValidateDescriptor(operation, label);
             var query = PluginPaths.BuildQuery(input, label);

@@ -17,7 +17,7 @@ namespace OpenPlay.PackageRide
         Newyork,
     }
 
-    /// <summary>`BillboardCityId` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`BillboardCityId` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class BillboardCityIdWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -66,7 +66,7 @@ namespace OpenPlay.PackageRide
         Led,
     }
 
-    /// <summary>`BillboardCreativeKind` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`BillboardCreativeKind` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class BillboardCreativeKindWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -113,7 +113,7 @@ namespace OpenPlay.PackageRide
         Contain,
     }
 
-    /// <summary>`BillboardFit` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`BillboardFit` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class BillboardFitWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -156,7 +156,7 @@ namespace OpenPlay.PackageRide
         Band,
     }
 
-    /// <summary>`BillboardTextAlign` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`BillboardTextAlign` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class BillboardTextAlignWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -201,7 +201,7 @@ namespace OpenPlay.PackageRide
         Signal,
     }
 
-    /// <summary>`BreakableKind` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`BreakableKind` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class BreakableKindWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -246,7 +246,7 @@ namespace OpenPlay.PackageRide
         Newyork,
     }
 
-    /// <summary>`CityCensusEntryCityId` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`CityCensusEntryCityId` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class CityCensusEntryCityIdWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -291,7 +291,7 @@ namespace OpenPlay.PackageRide
         Newyork,
     }
 
-    /// <summary>`CityRosterCityId` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`CityRosterCityId` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class CityRosterCityIdWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -336,7 +336,7 @@ namespace OpenPlay.PackageRide
         Newyork,
     }
 
-    /// <summary>`CityRosterQueryInputCityId` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`CityRosterQueryInputCityId` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class CityRosterQueryInputCityIdWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -381,7 +381,7 @@ namespace OpenPlay.PackageRide
         Newyork,
     }
 
-    /// <summary>`CityStandingsCityId` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`CityStandingsCityId` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class CityStandingsCityIdWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -426,7 +426,7 @@ namespace OpenPlay.PackageRide
         Newyork,
     }
 
-    /// <summary>`CityStandingsQueryInputCityId` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`CityStandingsQueryInputCityId` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class CityStandingsQueryInputCityIdWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -471,7 +471,7 @@ namespace OpenPlay.PackageRide
         Newyork,
     }
 
-    /// <summary>`CityWorldCityId` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`CityWorldCityId` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class CityWorldCityIdWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -516,7 +516,7 @@ namespace OpenPlay.PackageRide
         Newyork,
     }
 
-    /// <summary>`CityWorldQueryInputCityId` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`CityWorldQueryInputCityId` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class CityWorldQueryInputCityIdWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -561,7 +561,7 @@ namespace OpenPlay.PackageRide
         Courier,
     }
 
-    /// <summary>`DeliveryKind` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`DeliveryKind` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class DeliveryKindWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -610,7 +610,7 @@ namespace OpenPlay.PackageRide
         PedestrianImpact,
     }
 
-    /// <summary>`DeliveryPenaltyReason` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`DeliveryPenaltyReason` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class DeliveryPenaltyReasonWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -659,7 +659,7 @@ namespace OpenPlay.PackageRide
         Night,
     }
 
-    /// <summary>`DeliveryTimeEvent` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`DeliveryTimeEvent` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class DeliveryTimeEventWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -710,7 +710,7 @@ namespace OpenPlay.PackageRide
         Penalized,
     }
 
-    /// <summary>`DeliveryTripStatus` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`DeliveryTripStatus` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class DeliveryTripStatusWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -767,7 +767,7 @@ namespace OpenPlay.PackageRide
         Thumbs,
     }
 
-    /// <summary>`Emote` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`Emote` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class EmoteWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -830,7 +830,7 @@ namespace OpenPlay.PackageRide
         SetCosmetics,
     }
 
-    /// <summary>`FleetGarageAction` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`FleetGarageAction` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class FleetGarageActionWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -887,7 +887,7 @@ namespace OpenPlay.PackageRide
         Ready,
     }
 
-    /// <summary>`FleetGarageAssetStatus` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`FleetGarageAssetStatus` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class FleetGarageAssetStatusWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -934,7 +934,7 @@ namespace OpenPlay.PackageRide
         Cop,
     }
 
-    /// <summary>`FleetGarageHorn` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`FleetGarageHorn` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class FleetGarageHornWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -995,7 +995,7 @@ namespace OpenPlay.PackageRide
         Bronze,
     }
 
-    /// <summary>`FleetGaragePaint` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`FleetGaragePaint` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class FleetGaragePaintWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -1054,7 +1054,7 @@ namespace OpenPlay.PackageRide
         Upgrade,
     }
 
-    /// <summary>`GarageService` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`GarageService` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class GarageServiceWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -1099,7 +1099,7 @@ namespace OpenPlay.PackageRide
         Brakes,
     }
 
-    /// <summary>`GarageUpgrade` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`GarageUpgrade` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class GarageUpgradeWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -1142,7 +1142,7 @@ namespace OpenPlay.PackageRide
         Off,
     }
 
-    /// <summary>`HeadlightMode` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`HeadlightMode` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class HeadlightModeWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -1185,7 +1185,7 @@ namespace OpenPlay.PackageRide
         Player,
     }
 
-    /// <summary>`ImpactKind` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`ImpactKind` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class ImpactKindWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -1228,7 +1228,7 @@ namespace OpenPlay.PackageRide
         PullOver,
     }
 
-    /// <summary>`LastPoliceFineKind` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`LastPoliceFineKind` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class LastPoliceFineKindWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -1289,7 +1289,7 @@ namespace OpenPlay.PackageRide
         WeeklyStreak,
     }
 
-    /// <summary>`MissionId` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`MissionId` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class MissionIdWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -1352,7 +1352,7 @@ namespace OpenPlay.PackageRide
         Weekly,
     }
 
-    /// <summary>`MissionPeriod` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`MissionPeriod` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class MissionPeriodWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -1393,7 +1393,7 @@ namespace OpenPlay.PackageRide
         StrictInput,
     }
 
-    /// <summary>`ModuleInputDelivery` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`ModuleInputDelivery` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class ModuleInputDeliveryWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -1432,7 +1432,7 @@ namespace OpenPlay.PackageRide
         Strict,
     }
 
-    /// <summary>`ModuleSequencePolicy` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`ModuleSequencePolicy` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class ModuleSequencePolicyWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -1471,7 +1471,7 @@ namespace OpenPlay.PackageRide
         LatestState,
     }
 
-    /// <summary>`ModuleStateDelivery` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`ModuleStateDelivery` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class ModuleStateDeliveryWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -1776,9 +1776,11 @@ namespace OpenPlay.PackageRide
         GarageServicePointRequired,
         /// <summary>Tel değeri <c>billboard_passes_nothing_to_record</c>.</summary>
         BillboardPassesNothingToRecord,
+        /// <summary>Tel değeri <c>catalog_stale</c>.</summary>
+        CatalogStale,
     }
 
-    /// <summary>`PackageRideRejectionCode` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`PackageRideRejectionCode` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class PackageRideRejectionCodeWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -1925,6 +1927,7 @@ namespace OpenPlay.PackageRide
                 case PackageRideRejectionCode.SprintRaceActive: return "sprint_race_active";
                 case PackageRideRejectionCode.GarageServicePointRequired: return "garage_service_point_required";
                 case PackageRideRejectionCode.BillboardPassesNothingToRecord: return "billboard_passes_nothing_to_record";
+                case PackageRideRejectionCode.CatalogStale: return "catalog_stale";
                 default: throw PluginWire.Fail("plugin_enum_unknown", "package_ride.encode");
             }
         }
@@ -2073,6 +2076,7 @@ namespace OpenPlay.PackageRide
                 case "sprint_race_active": value = PackageRideRejectionCode.SprintRaceActive; return true;
                 case "garage_service_point_required": value = PackageRideRejectionCode.GarageServicePointRequired; return true;
                 case "billboard_passes_nothing_to_record": value = PackageRideRejectionCode.BillboardPassesNothingToRecord; return true;
+                case "catalog_stale": value = PackageRideRejectionCode.CatalogStale; return true;
                 default: value = default; return false;
             }
         }
@@ -2101,7 +2105,7 @@ namespace OpenPlay.PackageRide
         GeoLite,
     }
 
-    /// <summary>`PerfQualityRung` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`PerfQualityRung` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class PerfQualityRungWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -2166,7 +2170,7 @@ namespace OpenPlay.PackageRide
         Hz240,
     }
 
-    /// <summary>`PerfRefreshRate` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`PerfRefreshRate` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class PerfRefreshRateWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -2221,7 +2225,7 @@ namespace OpenPlay.PackageRide
         CalledOff,
     }
 
-    /// <summary>`PoliceOutcomeKind` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`PoliceOutcomeKind` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class PoliceOutcomeKindWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -2284,7 +2288,7 @@ namespace OpenPlay.PackageRide
         PoliceSwatCalled,
     }
 
-    /// <summary>`PoliceProjectionEventKind` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`PoliceProjectionEventKind` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class PoliceProjectionEventKindWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -2343,7 +2347,7 @@ namespace OpenPlay.PackageRide
         Escape,
     }
 
-    /// <summary>`PoliceShieldKind` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`PoliceShieldKind` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class PoliceShieldKindWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -2384,7 +2388,7 @@ namespace OpenPlay.PackageRide
         Swat,
     }
 
-    /// <summary>`PoliceUnit` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`PoliceUnit` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class PoliceUnitWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -2429,7 +2433,7 @@ namespace OpenPlay.PackageRide
         BackupEnRoute,
     }
 
-    /// <summary>`PoliceUnitPhase` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`PoliceUnitPhase` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class PoliceUnitPhaseWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -2476,7 +2480,7 @@ namespace OpenPlay.PackageRide
         Newyork,
     }
 
-    /// <summary>`PresenceStateCityId` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`PresenceStateCityId` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class PresenceStateCityIdWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -2519,7 +2523,7 @@ namespace OpenPlay.PackageRide
         Decline,
     }
 
-    /// <summary>`PullOverResponse` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`PullOverResponse` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class PullOverResponseWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -2562,7 +2566,7 @@ namespace OpenPlay.PackageRide
         Busted,
     }
 
-    /// <summary>`PursuitState` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`PursuitState` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class PursuitStateWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -2611,7 +2615,7 @@ namespace OpenPlay.PackageRide
         Settle,
     }
 
-    /// <summary>`RaceWagerActionKind` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`RaceWagerActionKind` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class RaceWagerActionKindWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -2662,7 +2666,7 @@ namespace OpenPlay.PackageRide
         Funds,
     }
 
-    /// <summary>`RaceWagerCancelReason` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`RaceWagerCancelReason` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class RaceWagerCancelReasonWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -2707,7 +2711,7 @@ namespace OpenPlay.PackageRide
         Absent,
     }
 
-    /// <summary>`RaceWagerForfeitReason` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`RaceWagerForfeitReason` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class RaceWagerForfeitReasonWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -2752,7 +2756,7 @@ namespace OpenPlay.PackageRide
         Cancelled,
     }
 
-    /// <summary>`RaceWagerPhase` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`RaceWagerPhase` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class RaceWagerPhaseWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -2799,7 +2803,7 @@ namespace OpenPlay.PackageRide
         Free,
     }
 
-    /// <summary>`RaceWagerSettlementKind` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`RaceWagerSettlementKind` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class RaceWagerSettlementKindWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -2848,7 +2852,7 @@ namespace OpenPlay.PackageRide
         Usd500,
     }
 
-    /// <summary>`RaceWagerStake` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`RaceWagerStake` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class RaceWagerStakeWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -2899,7 +2903,7 @@ namespace OpenPlay.PackageRide
         RaceSignal,
     }
 
-    /// <summary>`SocialSignalKind` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`SocialSignalKind` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class SocialSignalKindWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -2946,7 +2950,7 @@ namespace OpenPlay.PackageRide
         Newyork,
     }
 
-    /// <summary>`SurgeZonesCityId` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`SurgeZonesCityId` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class SurgeZonesCityIdWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -2991,7 +2995,7 @@ namespace OpenPlay.PackageRide
         Newyork,
     }
 
-    /// <summary>`SurgeZonesQueryInputCityId` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`SurgeZonesQueryInputCityId` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class SurgeZonesQueryInputCityIdWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -3038,7 +3042,7 @@ namespace OpenPlay.PackageRide
         Accident,
     }
 
-    /// <summary>`TrafficViolation` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`TrafficViolation` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class TrafficViolationWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -3083,7 +3087,7 @@ namespace OpenPlay.PackageRide
         SelectVehicle,
     }
 
-    /// <summary>`VehicleStatusAction` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`VehicleStatusAction` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class VehicleStatusActionWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -3126,7 +3130,7 @@ namespace OpenPlay.PackageRide
         DistanceDecay,
     }
 
-    /// <summary>`WantedCause` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`WantedCause` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class WantedCauseWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -3173,7 +3177,7 @@ namespace OpenPlay.PackageRide
         Three,
     }
 
-    /// <summary>`WantedLevel` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`WantedLevel` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class WantedLevelWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>
@@ -3222,7 +3226,7 @@ namespace OpenPlay.PackageRide
         Storm,
     }
 
-    /// <summary>`Weather` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir (AGENTS §11).</summary>
+    /// <summary>`Weather` için tek tel dönüştürücüsü: enum ile tel metni yalnız burada eşlenir.</summary>
     public static class WeatherWire
     {
         /// <summary>Enum değerini tel metnine çevirir.</summary>

@@ -1,9 +1,12 @@
 using System;
 using System.Globalization;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using OpenPlay.Diagnostics;
 using OpenPlay.Http;
 using OpenPlay.Json;
+using OpenPlay.Net;
 using OpenPlay.Plugins;
 using OpenPlay.Session;
 using OpenPlay.Support;
@@ -13,7 +16,7 @@ namespace OpenPlay.Realtime
 {
     /// <summary>
     /// Realtime (WebSocket) bağlantısının yaşam döngüsü: bilet, upgrade, <c>Authenticate</c>, yeniden bağlanma, kalp atışı ve AFK kapanışı
-    /// (SPEC-0198 S2.5 ilk yarı, P29; TS <c>RealtimeClient</c> portu).
+    /// (.5 ilk yarı).
     ///
     /// <para><b>Neden yazıldı:</b> oyun tek bir nesneyle (<see cref="ConnectAsync"/>) kimlik doğrulanmış bir soket alır; bilet alma
     /// (yerel kipte <c>Authorization: Bearer</c> + <c>x-crx-env</c> + sabit <c>Origin</c>, çerez ve CSRF YOK; <c>CookieMode.Browser</c>'da <c>Authorization</c>/<c>Origin</c>/çerez YOK, CSRF şeridinden <c>x-csrf-token</c> VAR), <c>Authenticate</c> zaman aşımı, protokol
@@ -38,6 +41,14 @@ namespace OpenPlay.Realtime
         private const string OpSocket = "realtime.socket";
         private const int CloseHandshakeMs = 2000;
 
+        /// <summary>Bir <c>Ping</c>'ten sonra bu sürede hiçbir çerçeve gelmezse hat ölü sayılır.</summary>
+        internal const int PongDeadlineMs = 10000;
+
+        /// <summary>Süre dolumu bundan daha geç fark edildiyse uygulama uykudaydı: hat hakkında bir şey söylemez, yeniden sorulur.</summary>
+        private const int PongLatenessMs = 250;
+
+        private const string HeartbeatTimeoutReason = "heartbeat_timeout";
+
         private sealed class Link
         {
             internal Link(IRealtimeSocket socket)
@@ -54,6 +65,8 @@ namespace OpenPlay.Realtime
             internal bool Dead { get; set; }
 
             internal bool Authenticated { get; set; }
+
+            internal bool CloseReported { get; set; }
         }
 
         private readonly object _gate = new object();
@@ -81,10 +94,15 @@ namespace OpenPlay.Realtime
         private TaskCompletionSource<bool> _authSource;
         private IDisposable _authTimer;
         private IDisposable _heartbeatTimer;
+        private IDisposable _pongTimer;
         private IDisposable _reconnectTimer;
+        private readonly DiagnosticHub _diagnostics;
+        private readonly bool _pongDeadline;
+        private string _pingNonce;
+        private long _pingSentMs;
         private int _ignoredFrames;
 
-        internal RealtimeClient(OpenPlayOptions options, PlayerSession session, IScheduler scheduler, IRandomSource random, IJsonCodec codec, SynchronizationContext events)
+        internal RealtimeClient(OpenPlayOptions options, PlayerSession session, IScheduler scheduler, IRandomSource random, IJsonCodec codec, SynchronizationContext events, DiagnosticHub diagnostics = null)
         {
             _options = Guard.NotNull(options, nameof(options));
             _session = Guard.NotNull(session, nameof(session));
@@ -92,6 +110,10 @@ namespace OpenPlay.Realtime
             _random = Guard.NotNull(random, nameof(random));
             _codec = Guard.NotNull(codec, nameof(codec));
             _events = events;
+            _diagnostics = diagnostics ?? DiagnosticHub.Silent;
+            LinkMeter = new LinkMeter(() => _scheduler.NowMs);
+            // Gizli tarayıcı sekmesinde gelen çerçeveler kare olmadığı için işlenmeden bekler ama ana makine zamanlayıcıları sürer: orada sessizlik hattın öldüğünü göstermez.
+            _pongDeadline = Guard.NotNull(options.Transport, nameof(options.Transport)).CookieMode != CookieMode.Browser;
             _rt = options.Realtime ?? new RealtimeOptions();
             _frames = new FrameCodec(codec);
             var root = options.BaseUrl.GetLeftPart(UriPartial.Path).TrimEnd('/');
@@ -125,7 +147,16 @@ namespace OpenPlay.Realtime
             get { lock (_gate) return _lastError; }
         }
 
-        /// <summary>Geçerli ve geçmişi atılmış protokol-eylemsiz çerçeve sayısı (<c>CommandResult</c>, <c>DurableRecovery</c>, <c>DurableEvent</c>; S2b/TD-863).</summary>
+        /// <summary>
+        /// How good the line between the game and Open Play is: round trip, variation and traffic. The client feeds it with each acknowledged input and each
+        /// answered ping; the round trips start again with each new connection.
+        /// </summary>
+        public LinkMeter LinkMeter { get; }
+
+        /// <summary>Zaman kaynağı.</summary>
+        internal IScheduler Scheduler => _scheduler;
+
+        /// <summary>Geçerli ve geçmişi atılmış protokol-eylemsiz çerçeve sayısı (<c>CommandResult</c>, <c>DurableRecovery</c>, <c>DurableEvent</c>).</summary>
         internal int IgnoredFrames => Volatile.Read(ref _ignoredFrames);
 
         /// <summary>Abonelik durumunun korunduğu kilit (<see cref="RealtimeSubscription"/> okuyucuları kullanır).</summary>
@@ -273,7 +304,7 @@ namespace OpenPlay.Realtime
                 var ticket = await IssueTicketAsync(scope);
                 lock (_gate) AssertScopeLocked(scope);
                 lock (_gate) SetStateLocked(RealtimeConnectionState.Connecting);
-                var socket = _options.Transport.CreateSocket();
+                var socket = CreateSocket();
                 link = new Link(socket);
                 TaskCompletionSource<bool> authSource;
                 lock (_gate)
@@ -293,7 +324,7 @@ namespace OpenPlay.Realtime
                     _authTimer = _scheduler.Schedule(TimeSpan.FromMilliseconds(_rt.AuthTimeoutMs), () => OnAuthTimeout(captured));
                 }
                 _ = ReceiveLoopAsync(link);
-                await SendFrameAsync(link, _frames.EncodeAuthenticate(ticket.Reveal()));
+                await SendFrameAsync(link, ClientFrameKind.Authenticate, _frames.EncodeAuthenticate(ticket.Reveal()));
                 await authSource.Task;
                 lock (_gate)
                 {
@@ -305,6 +336,7 @@ namespace OpenPlay.Realtime
                     _connectedOnce = true;
                     _reconnectAttempt = 0;
                     _lastError = null;
+                    LinkMeter.Reset();
                     SetStateLocked(RealtimeConnectionState.Ready);
                     ArmHeartbeatLocked(link);
                 }
@@ -342,6 +374,22 @@ namespace OpenPlay.Realtime
                 if (toClose != null) CloseLink(toClose, 1000, "connect failed");
                 throw safe;
             }
+        }
+
+        private IRealtimeSocket CreateSocket()
+        {
+            var socket = _options.Transport.CreateSocket();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || OPENPLAY_SIMULATED_LINK
+            var link = _rt.SimulateLink;
+            if (link != null)
+            {
+                var bytes = new byte[8];
+                if (link.Seed.HasValue) bytes = BitConverter.GetBytes(link.Seed.Value);
+                else _random.Fill(bytes);
+                socket = new SimulatedRealtimeSocket(socket, link, _scheduler, BitConverter.ToUInt64(bytes, 0));
+            }
+#endif
+            return socket;
         }
 
         private async Task<RealtimeTicket> IssueTicketAsync(Guid scope)
@@ -398,6 +446,7 @@ namespace OpenPlay.Realtime
                     lock (_gate)
                     {
                         if (!Current(link)) return;
+                        ClearPongDeadlineLocked(); // her gelen çerçeve yaşam belirtisidir
                     }
                     if (message.Kind == SocketMessageKind.Closed)
                     {
@@ -406,7 +455,19 @@ namespace OpenPlay.Realtime
                     }
                     try
                     {
-                        var frame = _frames.DecodeServerFrame(message.Text);
+                        var bytes = Encoding.UTF8.GetByteCount(message.Text ?? string.Empty);
+                        LinkMeter.CountReceived(bytes);
+                        ServerFrame frame;
+                        try
+                        {
+                            frame = _frames.DecodeServerFrame(message.Text);
+                        }
+                        catch (Exception)
+                        {
+                            _diagnostics.FrameReceived(null, bytes);
+                            throw;
+                        }
+                        if (_diagnostics.Enabled) _diagnostics.FrameReceived(FrameEnums.ToWire(frame.Kind), bytes);
                         DispatchFrame(link, frame);
                     }
                     catch (Exception error)
@@ -433,10 +494,13 @@ namespace OpenPlay.Realtime
             switch (frame.Kind)
             {
                 case ServerFrameKind.Ready: HandleReady(link, (ReadyFrame)frame); return;
-                case ServerFrameKind.Pong: HandlePong(link); return;
+                case ServerFrameKind.Pong: HandlePong(link, (PongFrame)frame); return;
                 case ServerFrameKind.Error: HandleError(link, (ErrorFrame)frame); return;
-                case ServerFrameKind.CommandResult:
                 case ServerFrameKind.DurableRecovery:
+                    Interlocked.Increment(ref _ignoredFrames);
+                    HandleDurableRecovery(link, (DurableRecoveryFrame)frame);
+                    return;
+                case ServerFrameKind.CommandResult:
                 case ServerFrameKind.DurableEvent:
                     // Geçerli ama bu kesimde eylemsiz (S2b/TD-863): protokol hatası değil, sayaçla yok sayılır.
                     Interlocked.Increment(ref _ignoredFrames);
@@ -463,11 +527,16 @@ namespace OpenPlay.Realtime
             }
         }
 
-        private void HandlePong(Link link)
+        private void HandlePong(Link link, PongFrame pong)
         {
             lock (_gate)
             {
                 if (!Current(link) || !link.Authenticated) return;
+                if (_pingNonce != null && string.Equals(pong.Nonce, _pingNonce, StringComparison.Ordinal))
+                {
+                    _pingNonce = null;
+                    LinkMeter.Sample(_scheduler.NowMs - _pingSentMs);
+                }
                 ArmHeartbeatLocked(link);
             }
         }
@@ -531,9 +600,11 @@ namespace OpenPlay.Realtime
                 if (!Current(link)) return;
                 info = new RealtimeCloseInfo(message.CloseCode, message.CloseReason, false);
                 _lastClose = info;
+                link.CloseReported = true;
+                _diagnostics.Closed(message.CloseCode, message.CloseReason);
                 link.Dead = true;
                 if (ReferenceEquals(_link, link)) _link = null;
-                ClearHeartbeatLocked();
+                ClearLivenessLocked();
                 try { link.Cts.Cancel(); } catch (ObjectDisposedException) { }
                 if (!link.Authenticated)
                 {
@@ -574,7 +645,7 @@ namespace OpenPlay.Realtime
                 RejectPendingLocked(error, UnknownInputOutcome());
                 MarkSubscriptionsRecoveringLocked();
                 DetachLinkLocked();
-                ClearHeartbeatLocked();
+                ClearLivenessLocked();
                 if (_connectedOnce) ScheduleReconnectLocked();
                 else SetStateLocked(RealtimeConnectionState.Idle);
             }
@@ -617,16 +688,51 @@ namespace OpenPlay.Realtime
             {
                 if (!Current(link) || !link.Authenticated) return;
                 _heartbeatTimer = null; // tetiklendi; ping gönderimi bitince yeniden kurulur
-                wire = _frames.EncodePing(PluginPaths.NewUuid(_random));
+                _pingNonce = PluginPaths.NewUuid(_random);
+                _pingSentMs = _scheduler.NowMs;
+                wire = _frames.EncodePing(_pingNonce);
+                // Abonelik ya da bekleyen istek yoksa kaybedilecek bir şey de yoktur; ilk katılmadan sonraki ping süreyi başlatır.
+                if (_pongDeadline && _pongTimer == null && HasWorkLocked()) ArmPongDeadlineLocked(link);
             }
             _ = SendPingAsync(link, wire);
+        }
+
+        private void ArmPongDeadlineLocked(Link link)
+        {
+            var dueMs = _scheduler.NowMs + PongDeadlineMs;
+            _pongTimer = _scheduler.Schedule(TimeSpan.FromMilliseconds(PongDeadlineMs), () => OnPongDeadline(link, dueMs));
+        }
+
+        /// <summary>
+        /// Ping'e süresinde hiçbir çerçeve gelmedi: hat ölüdür (kopan TCP hattı kendini bildirmez). Süre dolumu çok geç işlendiyse uygulama uykudaydı ve gelen
+        /// çerçeveler henüz okunmamış olabilir; o durumda kapatmak yerine yeniden ping atılır.
+        /// </summary>
+        private void OnPongDeadline(Link link, long dueMs)
+        {
+            bool late;
+            lock (_gate)
+            {
+                if (!Current(link) || !link.Authenticated || _pongTimer == null) return;
+                _pongTimer = null;
+                late = _scheduler.NowMs - dueMs > PongLatenessMs;
+                if (late) ClearHeartbeatLocked();
+            }
+            if (late) OnHeartbeat(link);
+            else TransportFailure(link, new OpenPlayException(ErrorKind.Realtime, null, 0, "realtime_heartbeat_timeout", "realtime.heartbeat"), 4011, HeartbeatTimeoutReason);
+        }
+
+        private void ClearPongDeadlineLocked()
+        {
+            if (_pongTimer == null) return;
+            _pongTimer.Dispose();
+            _pongTimer = null;
         }
 
         private async Task SendPingAsync(Link link, string wire)
         {
             try
             {
-                await SendFrameAsync(link, wire);
+                await SendFrameAsync(link, ClientFrameKind.Ping, wire);
             }
             catch (Exception)
             {
@@ -681,7 +787,7 @@ namespace OpenPlay.Realtime
 
         // ------------------------------------------------------------------ gönderim, kapatma, yardımcılar
 
-        private async Task SendFrameAsync(Link link, string text)
+        private async Task SendFrameAsync(Link link, ClientFrameKind kind, string text)
         {
             using (await link.SendLock.WaitAsync(link.Cts.Token))
             {
@@ -705,14 +811,25 @@ namespace OpenPlay.Realtime
                 {
                     throw new OpenPlayException(ErrorKind.Realtime, null, 0, "realtime_send_failed", "realtime.send");
                 }
+                var bytes = Encoding.UTF8.GetByteCount(text);
+                LinkMeter.CountSent(bytes);
+                if (_diagnostics.Enabled) _diagnostics.FrameSent(FrameEnums.ToWire(kind), bytes);
             }
         }
 
         /// <summary>Soketi kapatır: 1002/1011 tarayıcı uyumu için 4002/4011'e çevrilir; el sıkışma zaman aşımı zamanlayıcıdadır.</summary>
         private void CloseLink(Link link, int code, string reason)
         {
-            lock (_gate) link.Dead = true;
+            bool report;
+            lock (_gate)
+            {
+                link.Dead = true;
+                report = !link.CloseReported;
+                link.CloseReported = true;
+            }
             _ = CloseQuietlyAsync(link, WireCloseCode(code), reason);
+            // After the close has begun: a slow listener must not hold it up.
+            if (report) _diagnostics.Closed(WireCloseCode(code), reason);
         }
 
         private async Task CloseQuietlyAsync(Link link, int code, string reason)
@@ -788,6 +905,13 @@ namespace OpenPlay.Realtime
             }
         }
 
+        private void ClearLivenessLocked()
+        {
+            ClearHeartbeatLocked();
+            ClearPongDeadlineLocked();
+            _pingNonce = null;
+        }
+
         private void CancelReconnectTimerLocked()
         {
             if (_reconnectTimer != null)
@@ -800,13 +924,14 @@ namespace OpenPlay.Realtime
         private void ClearTimersLocked()
         {
             ClearAuthTimerLocked();
-            ClearHeartbeatLocked();
+            ClearLivenessLocked();
             CancelReconnectTimerLocked();
         }
 
         private void SetStateLocked(RealtimeConnectionState state)
         {
             if (_state == state) return;
+            _diagnostics.State(_state, state);
             _state = state;
             var handler = StateChanged;
             if (handler == null) return;

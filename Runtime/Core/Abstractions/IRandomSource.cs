@@ -4,7 +4,7 @@ namespace OpenPlay.Support
     /// Rastgele bayt kaynağı.
     ///
     /// <para><b>Neden yazıldı:</b> <c>Idempotency-Key</c>, yeniden bağlanma jitter'ı ve <c>requestId</c> üretimi sınamada belirlenebilir
-    /// olmalıdır; varsayılan uygulama kriptografik güvenli rastgeleliktir (Görev 6).</para>
+    /// olmalıdır; varsayılan uygulama kriptografik güvenli rastgeleliktir.</para>
     /// </summary>
     public interface IRandomSource
     {
