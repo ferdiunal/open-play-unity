@@ -15,7 +15,7 @@ namespace OpenPlay.Realtime
         internal int InFlight => _inFlight;
 
         /// <summary>Etkin pencere kapasitesi.</summary>
-        /// <param name="maxPendingInputs">İstemci ayarı (1..8).</param>
+        /// <param name="maxPendingInputs">İstemci ayarı (1..32).</param>
         /// <param name="burst">Descriptor burst'ü ya da <c>null</c>.</param>
         /// <returns><c>min(maxPendingInputs, burst ?? maxPendingInputs)</c>.</returns>
         internal static int Capacity(int maxPendingInputs, int? burst)

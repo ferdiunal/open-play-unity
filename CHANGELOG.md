@@ -12,6 +12,7 @@ Bu dosya `com.openplay.sdk` paketinin kullanıcıya dönük değişikliklerini t
 - **Tanılama** (`OpenPlayOptions.Diagnostics`): istek, yeniden deneme, realtime durumu ve çerçeve olayları; sunucunun kullanımdan kaldırdığı işlemler için `deprecated` olayı.
 - `OpenPlayOptions.Profile`: aynı bilgisayarda birden çok oyuncu. Boşken saklanan anahtarlar değişmez.
 - İstekler artık `User-Agent: OpenPlay-Unity/<sürüm>` taşır (WebGL dışında); `OpenPlayOptions.UserAgent` onu yine değiştirir.
+- `RealtimeOptions.MaxPendingInputs` üst sınırı 8'den 32'ye çıktı (varsayılan aynı): 20 Hz gönderen bir oyun 1,2 saniyelik kesintide girdi göndermeyi sürdürebilir.
 - Ping 10 saniyede yanıtlanmazsa bağlantı kapatılıp yeniden açılır (`heartbeat_timeout`; tarayıcı kipinde uygulanmaz).
 - Plugin sorguları artık POST da olabilir: `OperationDescriptor.PostQuery` ve girdili `PluginClient.QueryAsync`.
 - `OpenPlayException.IsRejection(reason)`: sunucunun ret nedenini sınar.

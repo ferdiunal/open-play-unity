@@ -28,6 +28,9 @@ namespace OpenPlay.Realtime
         /// <summary>Varsayılan abonelik başına uçuştaki girdi sayısı.</summary>
         public const int DefaultMaxPendingInputs = 4;
 
+        /// <summary>The largest accepted <see cref="MaxPendingInputs"/>: 1.6 s of inputs at 20 a second.</summary>
+        public const int MaxPendingInputsLimit = 32;
+
         /// <summary>Yeniden bağlanma gecikmesinin üst sınırı (ms).</summary>
         public const int MaxReconnectDelayMs = 30000;
 
@@ -43,7 +46,7 @@ namespace OpenPlay.Realtime
         /// <summary>Bilet alma ve <c>Authenticate</c> → <c>Ready</c> bekleme süresi (ms); 1..5000, varsayılan 5000.</summary>
         public int AuthTimeoutMs { get; set; } = DefaultAuthTimeoutMs;
 
-        /// <summary>Abonelik başına eşzamanlı uçuştaki sıkı girdi sayısı; 1..8, varsayılan 4.</summary>
+        /// <summary>Abonelik başına eşzamanlı uçuştaki sıkı girdi sayısı; 1..32, varsayılan 4. Geniş pencere kısa kesintide girdi göndermeyi sürdürür.</summary>
         public int MaxPendingInputs { get; set; } = DefaultMaxPendingInputs;
 
         /// <summary>Soket koptuğunda kendiliğinden yeniden bağlanılsın mı (varsayılan <c>true</c>).</summary>
@@ -74,7 +77,7 @@ namespace OpenPlay.Realtime
             if (MaxReconnectAttempts < 0 || MaxReconnectAttempts > 20) throw Guard.ConfigurationError("realtime_max_reconnect_attempts_out_of_range");
             if (HeartbeatMs < 10 || HeartbeatMs > 60000) throw Guard.ConfigurationError("realtime_heartbeat_out_of_range");
             if (AuthTimeoutMs < 1 || AuthTimeoutMs > 5000) throw Guard.ConfigurationError("realtime_auth_timeout_out_of_range");
-            if (MaxPendingInputs < 1 || MaxPendingInputs > 8) throw Guard.ConfigurationError("realtime_max_pending_inputs_out_of_range");
+            if (MaxPendingInputs < 1 || MaxPendingInputs > MaxPendingInputsLimit) throw Guard.ConfigurationError("realtime_max_pending_inputs_out_of_range");
             if (SimulateLink != null) SimulateLink.Validate(LinkSimulation.Available);
         }
     }
